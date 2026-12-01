@@ -39,45 +39,40 @@
                 app:tintMode="multiply" />
         </FrameLayout>
 
-        <TextView
-            android:id="@+id/accountListToolbarTitle"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
-            android:gravity="center"
-            android:maxLines="1"
-            android:text="@string/settingsAccounts"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/accountListToolbarAddIconTouch"
-            app:layout_constraintStart_toEndOf="@id/accountListToolbarBackIconTouch"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <FrameLayout
+        <LinearLayout
             android:id="@+id/accountListToolbarAddIconTouch"
-            android:layout_width="64dp"
+            android:layout_width="wrap_content"
             android:layout_height="64dp"
             android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:contentDescription="@string/accountAdd"
             android:focusable="true"
+            android:orientation="horizontal"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginLeft="16dp"
+                android:layout_marginRight="16dp"
+                android:text="@string/accountAdd"
+                android:textAppearance="@style/TextAppearance.AppCompat.Body2" />
 
             <ImageView
                 android:id="@+id/accountListToolbarAddIcon"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
+                android:layout_marginRight="16dp"
                 android:layout_gravity="center"
                 android:clickable="false"
                 android:focusable="false"
                 android:src="@drawable/account_add"
                 app:tint="@color/PalacePrimaryForegroundColor"
                 app:tintMode="multiply" />
-        </FrameLayout>
+        </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <View
