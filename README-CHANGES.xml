@@ -1590,7 +1590,7 @@
         <c:change date="2026-11-09T00:00:00+00:00" summary="Report boot process failures to the diagnostics backend."/>
       </c:changes>
     </c:release>
-    <c:release date="2026-11-25T10:46:27+00:00" is-open="true" ticket-system="org.lyrasis.jira" version="1.34.0">
+    <c:release date="2026-12-03T18:13:57+00:00" is-open="true" ticket-system="org.lyrasis.jira" version="1.34.0">
       <c:changes>
         <c:change date="2026-11-12T00:00:00+00:00" summary="Fix the catalog not updating a book's status (for example, the borrow button) after borrowing completes."/>
         <c:change date="2026-11-18T00:00:00+00:00" summary="Show the library's own message when a sign-in is refused, honouring the show_title option.">
@@ -1599,7 +1599,52 @@
           </c:tickets>
         </c:change>
         <c:change date="2026-11-19T00:00:00+00:00" summary="Store time tracking data in the database instead of files, migrating any existing data. Add a time tracking screen to the debug menu."/>
-        <c:change date="2026-11-25T10:46:27+00:00" summary="Add a mini audiobook player."/>
+        <c:change date="2026-11-25T00:00:00+00:00" summary="Add a mini audiobook player."/>
+        <c:change date="2026-12-03T00:00:00+00:00" summary="Hide all of the reader UI instead of just the toolbar.">
+          <c:tickets>
+            <c:ticket id="PP-5259"/>
+          </c:tickets>
+        </c:change>
+        <c:change date="2026-12-03T00:00:00+00:00" summary="Remove the TOC icon title.">
+          <c:tickets>
+            <c:ticket id="PP-5306"/>
+          </c:tickets>
+        </c:change>
+        <c:change date="2026-12-03T00:00:00+00:00" summary="Fix navigation to URL fragments.">
+          <c:tickets>
+            <c:ticket id="PP-5670"/>
+          </c:tickets>
+        </c:change>
+        <c:change date="2026-12-03T00:00:00+00:00" summary="Add a mini audiobook player.">
+          <c:tickets>
+            <c:ticket id="PP-4912"/>
+          </c:tickets>
+        </c:change>
+        <c:change date="2026-12-03T00:00:00+00:00" summary="Adjust the add library control.">
+          <c:tickets>
+            <c:ticket id="PP-5474"/>
+          </c:tickets>
+        </c:change>
+        <c:change date="2026-12-03T00:00:00+00:00" summary="Hide already-added libraries from the registry.">
+          <c:tickets>
+            <c:ticket id="PP-5593"/>
+          </c:tickets>
+        </c:change>
+        <c:change date="2026-12-03T00:00:00+00:00" summary="Adjust loan time displays.">
+          <c:tickets>
+            <c:ticket id="PP-5632"/>
+          </c:tickets>
+        </c:change>
+        <c:change date="2026-12-03T00:00:00+00:00" summary="Add a fullscreen image viewer in the epub reader.">
+          <c:tickets>
+            <c:ticket id="PP-4536"/>
+          </c:tickets>
+        </c:change>
+        <c:change date="2026-12-03T18:13:57+00:00" summary="Restrict visible MDM libraries in the library list.">
+          <c:tickets>
+            <c:ticket id="PP-5634"/>
+          </c:tickets>
+        </c:change>
       </c:changes>
     </c:release>
   </c:releases>
