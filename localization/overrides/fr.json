@@ -73,7 +73,8 @@
     "catalogNetworkUnavailable1": "Connectez-vous à Internet pour parcourir le catalogue complet. Les ebooks et livres audio que vous avez déjà téléchargés restent disponibles dans Mes livres.",
     "catalogPlaceHold": "Réserver",
     "catalogReportIssue": "Signaler un problème…",
-    "catalogRequesting": "Demande…"
+    "catalogRequesting": "Demande…",
+    "catalogBookBorrowingDueToday": "Échéance aujourd’hui"
   },
   "palace-ui/src/main/res/values/stringsFeed.xml": {
     "catalogFeedLoading": "Chargement du flux…",

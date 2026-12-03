@@ -136,7 +136,8 @@
     "catalogReportIssue": "Segnala un problema…",
     "catalogRequesting": "Richiesta in corso…",
     "catalogReturnConfirm": "È sicuro di voler restituire \"%1$s\"?",
-    "registryFailure": "Si è verificato un errore durante il recupero delle biblioteche.\nL'elenco delle biblioteche qui sotto potrebbe essere incompleto."
+    "registryFailure": "Si è verificato un errore durante il recupero delle biblioteche.\nL'elenco delle biblioteche qui sotto potrebbe essere incompleto.",
+    "catalogBookBorrowingDueToday": "Scadenza oggi"
   },
   "palace-ui/src/main/res/values/stringsDebug.xml": {
     "debugDRMAdobeIDResetConfirmation": "È sicuro di voler ripristinare il suo ID Adobe per la biblioteca '%1$s'? Ripristinando l'ID Adobe verranno rimossi tutti i suoi prestiti e sarà disconnesso.",

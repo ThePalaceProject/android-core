@@ -109,6 +109,7 @@
 
     <string name="catalogBookCellBorrowingUntil">Due %1$s</string>
     <string name="catalogBookCellBorrowingDays">%1$d Days</string>
+    <string name="catalogBookBorrowingDueToday">Due today</string>
 
     <string name="catalogBookDetailBorrowingFor">Borrowing for</string>
     <string name="catalogBookDetailBorrowedUntil">Borrowed until</string>

@@ -28,10 +28,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.google.android.material.appbar.AppBarLayout
 import com.google.common.util.concurrent.MoreExecutors
-import org.joda.time.DateTime
-import org.joda.time.Days
-import org.joda.time.Duration
-import org.joda.time.format.DateTimeFormat
+import com.io7m.junreachable.UnreachableCodeException
 import org.librarysimplified.ui.R
 import org.librarysimplified.ui.bottomsheet.PalaceBottomSheet
 import org.librarysimplified.ui.bottomsheet.PalaceBottomSheetType
@@ -61,6 +58,7 @@ import org.nypl.simplified.books.book_registry.BookStatus.RequestingDownload
 import org.nypl.simplified.books.book_registry.BookStatus.RequestingLoan
 import org.nypl.simplified.books.book_registry.BookStatus.RequestingRevoke
 import org.nypl.simplified.books.book_registry.BookStatus.Revoked
+import org.nypl.simplified.books.book_registry.LoanTimeRemaining
 import org.nypl.simplified.feeds.api.FeedData
 import org.nypl.simplified.feeds.api.FeedDataWithGroups
 import org.nypl.simplified.feeds.api.FeedEntry
@@ -77,6 +75,10 @@ import org.nypl.simplified.ui.catalog.CatalogFeedViewDetails2.InfoState.PROGRESS
 import org.nypl.simplified.ui.images.ImageLoader2Type
 import org.nypl.simplified.ui.screen.ScreenSizeInformationType
 import org.slf4j.LoggerFactory
+import java.time.Duration
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 class CatalogFeedViewDetails2(
@@ -86,7 +88,7 @@ class CatalogFeedViewDetails2(
   private val imageLoader: ImageLoader2Type,
   private val callbacks: CatalogViewCallbacksType,
 ) : CatalogFeedView() {
-  private var loanExpiryDate: DateTime? = null
+  private var loanExpiryDate: OffsetDateTime? = null
   private val logger =
     LoggerFactory.getLogger(CatalogFeedViewDetails2::class.java)
 
@@ -94,7 +96,7 @@ class CatalogFeedViewDetails2(
     "http://librarysimplified.org/terms/genres/Simplified/"
 
   private val loanEndFormatter =
-    DateTimeFormat.forPattern("MMM d, yyyy")
+    DateTimeFormatter.ofPattern("MMM d, yyyy")
 
   private val dateFormatter =
     DateTimeFormatter.ofPattern("uuuu-MM-dd")
@@ -554,16 +556,14 @@ class CatalogFeedViewDetails2(
   }
 
   private fun formatDuration(seconds: Double): String {
-    val duration =
-      Duration.standardSeconds(seconds.toLong())
-    val hours =
-      Duration.standardHours(duration.standardHours)
-    val remaining = duration.minus(hours)
+    val duration = Duration.ofSeconds(seconds.toLong())
+    val hours = duration.toHours()
+    val remaining = duration.minusHours(hours)
 
     return this.root.resources.getString(
       R.string.catalogDurationFormat,
-      hours.standardHours.toString(),
-      remaining.standardMinutes.toString(),
+      hours.toString(),
+      remaining.toMinutes().toString(),
     )
   }
 
@@ -1294,11 +1294,13 @@ class CatalogFeedViewDetails2(
     this.enableButton0Status = true
     this.enableButton1Status = false
 
-    this.loanExpiryDate = status.status.loanExpiryDate
-    if (this.loanExpiryDate != null) {
+    val expiryDate = status.status.loanExpiryDate
+    this.loanExpiryDate = expiryDate
+    if (expiryDate != null) {
       this.configureInfoContainer(BORROWING) {
         this.bottomSheetInfoBorrowingText.setText(R.string.catalogBookDetailBorrowedUntil)
-        this.bottomSheetInfoBorrowingTime.text = this.loanEndFormatter.print(this.loanExpiryDate)
+        this.bottomSheetInfoBorrowingTime.text =
+          expiryDate.atZoneSameInstant(ZoneId.systemDefault()).toLocalDate().format(this.loanEndFormatter)
       }
     } else {
       this.configureInfoContainer(GENERIC) {
@@ -1369,11 +1371,13 @@ class CatalogFeedViewDetails2(
     this.enableButton0Status = true
     this.enableButton1Status = true
 
-    this.loanExpiryDate = status.status.loanExpiryDate
-    if (this.loanExpiryDate != null) {
+    val expiryDate = status.status.loanExpiryDate
+    this.loanExpiryDate = expiryDate
+    if (expiryDate != null) {
       this.configureInfoContainer(BORROWING) {
         this.bottomSheetInfoBorrowingText.setText(R.string.catalogBookDetailBorrowedUntil)
-        this.bottomSheetInfoBorrowingTime.text = this.loanEndFormatter.print(this.loanExpiryDate)
+        this.bottomSheetInfoBorrowingTime.text =
+          expiryDate.atZoneSameInstant(ZoneId.systemDefault()).toLocalDate().format(this.loanEndFormatter)
       }
     } else {
       this.configureInfoContainer(GENERIC) {
@@ -1445,18 +1449,50 @@ class CatalogFeedViewDetails2(
     }
   }
 
-  private fun setBorrowingTimeDays(expires: DateTime?) {
+  private fun setBorrowingTimeDays(expires: OffsetDateTime?) {
     if (expires == null) {
       return
     }
-    val today = DateTime.now()
-    val days = Days.daysBetween(today, expires)
+
+    val zone = ZoneId.systemDefault()
+    val now = Instant.now()
+
+    val remaining = LoanTimeRemaining.forLoan(expires, now, zone)
+
     this.bottomSheetInfoBorrowingText.setText(R.string.catalogBookDetailBorrowingFor)
-    this.bottomSheetInfoBorrowingTime.text =
-      this.bottomSheetInfoBorrowingTime.resources.getString(
-        R.string.catalogBookDaysRemaining,
-        days.days.toString(),
-      )
+
+    this.bottomSheetInfoBorrowingTime.text = this.daysRemainingText(remaining)
+  }
+
+  private fun daysRemainingText(remaining: LoanTimeRemaining): String {
+    return when (remaining) {
+      is LoanTimeRemaining.DueToday -> {
+        this.bottomSheetInfoBorrowingTime.resources.getString(R.string.catalogBookBorrowingDueToday)
+      }
+
+      is LoanTimeRemaining.Days -> {
+        this.bottomSheetInfoBorrowingTime.resources.getString(
+          R.string.catalogBookDaysRemaining,
+          remaining.days,
+        )
+      }
+
+      is LoanTimeRemaining.Overdue -> {
+        this.bottomSheetInfoBorrowingTime.resources.getString(
+          R.string.catalogBookDaysRemaining,
+          remaining.days,
+        )
+      }
+
+      is LoanTimeRemaining.NoDueDate -> {
+        /*
+         * Unreachable: loans with no due date return before reaching the days
+         * computation (see setBorrowingTimeDays).
+         */
+
+        throw UnreachableCodeException()
+      }
+    }
   }
 
   private fun onBookStatusRequestingLoan(status: CatalogBookStatus<RequestingLoan>) {

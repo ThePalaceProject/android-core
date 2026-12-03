@@ -119,7 +119,8 @@
     "catalogReportIssue": "Informar un problema…",
     "catalogRequesting": "Solicitando…",
     "catalogRetry": "Reintentar",
-    "catalogReturnConfirm": "¿Está seguro de que desea devolver \"%1$s\"?"
+    "catalogReturnConfirm": "¿Está seguro de que desea devolver \"%1$s\"?",
+    "catalogBookBorrowingDueToday": "Vence hoy"
   },
   "palace-ui/src/main/res/values/stringsDebug.xml": {
     "debugDRMAdobeIDReset": "Restablecer la ID de Adobe",

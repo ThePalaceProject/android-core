@@ -1,7 +1,5 @@
 package org.nypl.simplified.books.book_registry
 
-import org.joda.time.DateTime
-import org.joda.time.DateTimeZone
 import org.nypl.simplified.books.api.Book
 import org.nypl.simplified.books.api.BookDRMInformation
 import org.nypl.simplified.books.api.BookFormat
@@ -50,7 +48,7 @@ sealed class BookStatus {
      * @return The approximate date that the book will become available
      */
 
-    abstract val endDate: DateTime?
+    abstract val endDate: OffsetDateTime?
 
     /**
      * @return `true` iff the hold is revocable
@@ -73,9 +71,9 @@ sealed class BookStatus {
        * @return The current position of the user in the queue
        */
 
-      val startDate: DateTime?,
+      val startDate: OffsetDateTime?,
       override val isRevocable: Boolean,
-      override val endDate: DateTime?,
+      override val endDate: OffsetDateTime?,
     ) : Held() {
       override val priority: BookStatusPriorityOrdering
         get() = BookStatusPriorityOrdering.BOOK_STATUS_HELD
@@ -88,7 +86,7 @@ sealed class BookStatus {
 
     data class HeldReady(
       override val id: BookID,
-      override val endDate: DateTime?,
+      override val endDate: OffsetDateTime?,
       /**
        * @return `true` if the hold is revocable
        */
@@ -302,7 +300,7 @@ sealed class BookStatus {
      * The approximate date/time that the loan expires.
      */
 
-    abstract val loanExpiryDate: DateTime?
+    abstract val loanExpiryDate: OffsetDateTime?
 
     /**
      * `true` if the loan is returnable
@@ -317,7 +315,7 @@ sealed class BookStatus {
 
     data class LoanedNotDownloaded(
       override val id: BookID,
-      override val loanExpiryDate: DateTime?,
+      override val loanExpiryDate: OffsetDateTime?,
       override val returnable: Boolean,
       val isOpenAccess: Boolean,
     ) : Loaned() {
@@ -331,7 +329,7 @@ sealed class BookStatus {
 
     data class LoanedDownloaded(
       override val id: BookID,
-      override val loanExpiryDate: DateTime?,
+      override val loanExpiryDate: OffsetDateTime?,
       override val returnable: Boolean,
     ) : Loaned() {
       override val priority: BookStatusPriorityOrdering
@@ -464,13 +462,13 @@ sealed class BookStatus {
       if (downloaded) {
         Loaned.LoanedDownloaded(
           id = book.id,
-          loanExpiryDate = toJodaOrNull(a.endDate),
+          loanExpiryDate = a.endDate,
           returnable = a.revoke != null,
         )
       } else {
         Loaned.LoanedNotDownloaded(
           id = book.id,
-          loanExpiryDate = toJodaOrNull(a.endDate),
+          loanExpiryDate = a.endDate,
           returnable = a.revoke != null,
           isOpenAccess = true,
         )
@@ -489,13 +487,13 @@ sealed class BookStatus {
       return if (downloaded) {
         Loaned.LoanedDownloaded(
           id = book.id,
-          loanExpiryDate = toJodaOrNull(a.endDate),
+          loanExpiryDate = a.endDate,
           returnable = returnable,
         )
       } else {
         Loaned.LoanedNotDownloaded(
           id = book.id,
-          loanExpiryDate = toJodaOrNull(a.endDate),
+          loanExpiryDate = a.endDate,
           returnable = returnable,
           isOpenAccess = false,
         )
@@ -511,8 +509,8 @@ sealed class BookStatus {
       Held.HeldInQueue(
         id = book.id,
         queuePosition = a.position,
-        startDate = toJodaOrNull(a.startDate),
-        endDate = toJodaOrNull(a.endDate),
+        startDate = a.startDate,
+        endDate = a.endDate,
         isRevocable = a.revoke != null,
       )
 
@@ -522,7 +520,7 @@ sealed class BookStatus {
     ): BookStatus =
       Held.HeldReady(
         id = book.id,
-        endDate = toJodaOrNull(a.endDate),
+        endDate = a.endDate,
         isRevocable = a.revoke != null,
       )
 
@@ -552,20 +550,6 @@ sealed class BookStatus {
           }
         }
       } ?: false
-    }
-
-    /**
-     * Convert a nullable java.time [OffsetDateTime] from [palace-feeds-api] into a
-     * nullable Joda [DateTime] for the status model.
-     */
-    private fun toJodaOrNull(offset: OffsetDateTime?): DateTime? {
-      if (offset == null) {
-        return null
-      }
-      return DateTime(
-        offset.toInstant().toEpochMilli(),
-        DateTimeZone.forOffsetMillis(offset.offset.totalSeconds * 1000),
-      )
     }
   }
 }

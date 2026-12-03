@@ -103,6 +103,7 @@
     <string name="catalogNetworkUnavailable1">Verbinden Sie sich mit dem Internet, um den vollständigen Katalog zu durchsuchen. Alle E-Books und Hörbücher, die Sie bereits heruntergeladen haben, sind weiterhin in Meine Bücher verfügbar.</string>
     <string name="catalogBookCellBorrowingUntil">Fällig am %1$s</string>
     <string name="catalogBookCellBorrowingDays">%1$d Tage</string>
+    <string name="catalogBookBorrowingDueToday">Fällig heute</string>
     <string name="catalogBookDetailBorrowingFor">Ausleihe für</string>
     <string name="catalogBookDetailBorrowedUntil">Ausgeliehen bis</string>
     <string name="bookReachedLoanLimitDialogMessage">Sie haben Ihr Ausleihlimit erreicht. Sie können nichts weiter ausleihen, bis Sie etwas zurückgeben.</string>

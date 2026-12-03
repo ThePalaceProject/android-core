@@ -103,6 +103,7 @@
     <string name="catalogNetworkUnavailable1">Connectez-vous à Internet pour parcourir le catalogue complet. Les ebooks et livres audio que vous avez déjà téléchargés restent disponibles dans Mes livres.</string>
     <string name="catalogBookCellBorrowingUntil">Échéance %1$s</string>
     <string name="catalogBookCellBorrowingDays">Jours %1$d</string>
+    <string name="catalogBookBorrowingDueToday">Échéance aujourd’hui</string>
     <string name="catalogBookDetailBorrowingFor">Emprunté pour</string>
     <string name="catalogBookDetailBorrowedUntil">Emprunté jusqu\'au</string>
     <string name="bookReachedLoanLimitDialogMessage">Vous avez atteint votre limite de prêt. Vous ne pouvez rien emprunter avant de retourner quelque chose.</string>

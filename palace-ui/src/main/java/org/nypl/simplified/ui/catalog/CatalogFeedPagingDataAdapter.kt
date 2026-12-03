@@ -12,10 +12,8 @@ import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.io7m.junreachable.UnreachableCodeException
 import io.reactivex.disposables.Disposable
-import org.joda.time.DateTime
-import org.joda.time.Days
-import org.joda.time.format.DateTimeFormat
 import org.librarysimplified.ui.R
 import org.nypl.simplified.books.api.Book
 import org.nypl.simplified.books.api.BookFormat
@@ -41,12 +39,17 @@ import org.nypl.simplified.books.book_registry.BookStatus.RequestingRevoke
 import org.nypl.simplified.books.book_registry.BookStatus.Revoked
 import org.nypl.simplified.books.book_registry.BookStatusEvent.BookStatusEventChanged
 import org.nypl.simplified.books.book_registry.BookWithStatus
+import org.nypl.simplified.books.book_registry.LoanTimeRemaining
 import org.nypl.simplified.feeds.api.FeedEntry
 import org.nypl.simplified.feeds.api.FeedEntryBook
 import org.nypl.simplified.feeds.api.FeedEntryCorrupt
 import org.nypl.simplified.threads.UIThread
 import org.nypl.simplified.ui.images.ImageLoader2Type
 import org.nypl.simplified.ui.views.Views
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 class CatalogFeedPagingDataAdapter(
   private val imageLoader: ImageLoader2Type,
@@ -56,7 +59,7 @@ class CatalogFeedPagingDataAdapter(
 ) : PagingDataAdapter<FeedEntry, CatalogFeedPagingDataAdapter.ViewHolder>(this.diffCallback) {
   companion object {
     private val loanEndFormatter =
-      DateTimeFormat.forPattern("MMM d, yyyy")
+      DateTimeFormatter.ofPattern("MMM d, yyyy")
 
     private val diffCallback =
       object : DiffUtil.ItemCallback<FeedEntry>() {
@@ -666,26 +669,56 @@ class CatalogFeedPagingDataAdapter(
       }
     }
 
-    private fun setIdleTime(loanDuration: DateTime?) {
-      if (loanDuration != null) {
-        val now = DateTime.now()
-        val days = Days.daysBetween(now, loanDuration)
+    private fun setIdleTime(loanDuration: OffsetDateTime?) {
+      if (loanDuration == null) {
+        this.hideIdleTime()
+        return
+      }
 
-        this.idleTime.text =
-          this.idleTime.resources.getString(
-            R.string.catalogBookCellBorrowingUntil,
-            loanEndFormatter.print(loanDuration),
-          )
-        this.idleTimeDays.text =
+      val zone = ZoneId.systemDefault()
+      val now = Instant.now()
+
+      this.idleTime.text =
+        this.idleTime.resources.getString(
+          R.string.catalogBookCellBorrowingUntil,
+          loanDuration.atZoneSameInstant(zone).toLocalDate().format(loanEndFormatter),
+        )
+
+      val remaining = LoanTimeRemaining.forLoan(loanDuration, now, zone)
+      this.idleTimeDays.text = this.daysRemainingText(remaining)
+
+      Views.setVisible(this.idleTime, true)
+      Views.setVisible(this.idleTimeDays, true)
+    }
+
+    private fun daysRemainingText(remaining: LoanTimeRemaining): String {
+      return when (remaining) {
+        is LoanTimeRemaining.DueToday -> {
+          this.idleTime.resources.getString(R.string.catalogBookBorrowingDueToday)
+        }
+
+        is LoanTimeRemaining.Days -> {
           this.idleTime.resources.getString(
             R.string.catalogBookCellBorrowingDays,
-            days.days,
+            remaining.days,
           )
+        }
 
-        Views.setVisible(this.idleTime, true)
-        Views.setVisible(this.idleTimeDays, true)
-      } else {
-        this.hideIdleTime()
+        is LoanTimeRemaining.Overdue -> {
+          this.idleTime.resources.getString(
+            R.string.catalogBookCellBorrowingDays,
+            remaining.days,
+          )
+        }
+
+        is LoanTimeRemaining.NoDueDate -> {
+          /*
+           * Unreachable: loans with no due date return before reaching the days
+           * computation (see setIdleTime).
+           */
+
+          throw UnreachableCodeException()
+        }
       }
     }
 
@@ -799,19 +832,18 @@ class CatalogFeedPagingDataAdapter(
       Views.setVisible(this.progress, false)
     }
 
-    private fun getLoanDuration(book: Book): DateTime? {
+    private fun getLoanDuration(book: Book): OffsetDateTime? {
       val status = BookStatus.fromBook(book)
-      return if (status is Loaned.LoanedDownloaded ||
-        status is Loaned.LoanedNotDownloaded
-      ) {
-        val endDate =
-          (status as? Loaned.LoanedDownloaded)?.loanExpiryDate
-            ?: (status as? Loaned.LoanedNotDownloaded)?.loanExpiryDate
 
-        endDate
-      } else {
-        null
+      if (status is Loaned.LoanedDownloaded) {
+        return status.loanExpiryDate
       }
+
+      if (status is Loaned.LoanedNotDownloaded) {
+        return status.loanExpiryDate
+      }
+
+      return null
     }
   }
 
