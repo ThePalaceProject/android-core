@@ -467,6 +467,7 @@ class Reader2Activity : AppCompatActivity(R.layout.reader2) {
       is SR2Event.SR2Error.SR2ChapterNonexistent,
       is SR2Event.SR2Error.SR2WebViewInaccessible,
       is SR2Event.SR2ExternalLinkSelected,
+      is SR2Event.SR2ImageTapped,
       is SR2Event.SR2OnCenterTapped,
       is SR2Event.SR2ReadingPositionChanged,
       -> {
