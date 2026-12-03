@@ -90,7 +90,8 @@
     "catalogNetworkUnavailable0": "Sie sind offline.",
     "catalogPlaceHold": "Reservieren",
     "catalogReportIssue": "Problem melden…",
-    "catalogRequesting": "Wird angefordert…"
+    "catalogRequesting": "Wird angefordert…",
+    "catalogBookBorrowingDueToday": "Fällig heute"
   },
   "palace-ui/src/main/res/values/stringsDebug.xml": {
     "debugDRMAdobeIDResetConfirmation": "Sind Sie sicher, dass Sie Ihre Adobe ID für die Bibliothek '%1$s' zurücksetzen möchten? Beim Zurücksetzen der Adobe ID werden alle Ihre Ausleihen entfernt und Sie abgemeldet."

@@ -103,6 +103,7 @@
     <string name="catalogNetworkUnavailable1">Colleghi a Internet per sfogliare l\'intero catalogo. Gli ebook e gli audiolibri che ha già scaricato sono ancora disponibili in I miei libri.</string>
     <string name="catalogBookCellBorrowingUntil">Scadenza %1$s</string>
     <string name="catalogBookCellBorrowingDays">%1$d giorni</string>
+    <string name="catalogBookBorrowingDueToday">Scadenza oggi</string>
     <string name="catalogBookDetailBorrowingFor">In prestito per</string>
     <string name="catalogBookDetailBorrowedUntil">In prestito fino al</string>
     <string name="bookReachedLoanLimitDialogMessage">Ha raggiunto il limite di prestiti. Non può prendere altro in prestito finché non restituisca qualcosa.</string>
