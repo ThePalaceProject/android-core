@@ -1,4 +1,31 @@
--dontobfuscate
+# Google Play requires at least 25% obfuscation (Feb 2027, apps with >10 MB
+# uncompressed DEX). Obfuscation is enabled here for third-party code.
+# All first-party code (the PalaceProject modules) is kept out of R8's rename
+# pass: its behavior depends on class and member names, e.g.
+#   - serialized bookmark kinds / "@type" strings derived from class names
+#     (SerializedBookmarks),
+#   - persisted settings written via parameters.javaClass.simpleName
+#     (DBQAccountRegistrySettingsPut),
+#   - Serializable BookmarkKind objects passed between activities,
+#   - user-facing strings built from simpleName (book revocation notices,
+#     logging prefixes),
+#   - Jackson resolves generic type names for the webpub dependency and
+#     resolves first-party classes (e.g. BookmarkKind kinds) by reflection.
+# Keeping members intact also retains signatures for kotlin-reflect.
+-keep class org.nypl.simplified.** {
+    *;
+}
+
+-keep class org.librarysimplified.** {
+    *;
+}
+
+# Everything under org.thepalaceproject is first-party (PalaceProject):
+# the app modules, the internal databases, and the org.thepalaceproject
+# published libraries (webpub-core, drm-core, audiobook, theme, etc.).
+-keep class org.thepalaceproject.** {
+    *;
+}
 
 -dontwarn javax.xml.transform.stax.StAXSource
 -dontwarn javax.xml.transform.stax.StAXResult
@@ -26,6 +53,8 @@
 -dontwarn org.joda.convert.ToString
 -dontwarn org.osgi.annotation.versioning.ConsumerType
 -dontwarn org.osgi.annotation.versioning.ProviderType
+-dontwarn org.osgi.annotation.bundle.Export
+-dontwarn org.osgi.annotation.versioning.Version
 -dontwarn org.apache.xml.resolver.**
 -dontwarn org.w3c.dom.ElementTraversal
 -dontwarn org.w3c.dom.events.*
@@ -157,27 +186,11 @@
 }
 
 # WebPub core model classes are (de)serialized reflectively by Jackson
-# (WPMManifest / WPMMetadata via WPMMappers.createMapper()).
-#
-# In R8 full mode the generic `Signature` attribute is stripped from classes
-# not matched by a -keep rule, even when `-keepattributes Signature` is set
-# (see https://developer.android.com/topic/performance/app-optimization/full-mode
-# and r8 compatibility-faq). Once a `List<X>` field loses its signature Jackson
-# erases it to `List<Object>`. The mapper installs dixmont's
-# DmJsonRestrictedDeserializers (com.io7m.dixmont.core), whose
-# findCollectionDeserializer checks CollectionType.toCanonical() against a
-# whitelist of concrete forms (e.g. `java.util.List<org.thepalaceproject.webpub.core.WPMContributorOrString>`
-# built in WPMModule); the erased `java.util.List<java.lang.Object>` is not in
-# that set, so it throws
-#   "Deserializing a value of type java.util.List<java.lang.Object> is not allowed"
-# when AccountProviderRegistry2.fetchRegistryPage reads the registry page.
-#
-# Keeping the package preserves the field/parameter generic signatures (and the
-# fields themselves, which R8 would otherwise shrink as reflectively-only), so
-# Jackson resolves the real element types. No webpub.core class is excluded.
--keep class org.thepalaceproject.webpub.core.** {
-    *;
-}
+# (WPMManifest / WPMMetadata via WPMMappers.createMapper()). Everything under
+# org.thepalaceproject is now kept by the broad rule above, which covers
+# webpub.core (kept there because the generic `Signature` attribute must
+# survive R8 full mode for the field/parameter signatures Jackson reads,
+# and R8 would otherwise shrink the fields as reflectively-only).
 
 # protobuf-javalite (4.x) parses and serializes generated lite messages with a
 # reflection-based runtime: GeneratedMessageLite.parsePartialFrom() builds a
