@@ -184,6 +184,11 @@ class AccountListRegistryFragment :
     }
   }
 
+  override fun onResume() {
+    super.onResume()
+    this.accountListViews.refilter()
+  }
+
   override fun onStop() {
     super.onStop()
     this.subscriptions.close()

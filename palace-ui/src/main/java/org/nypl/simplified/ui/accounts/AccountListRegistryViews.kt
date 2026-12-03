@@ -19,13 +19,17 @@ import org.librarysimplified.services.api.Services
 import org.librarysimplified.ui.R
 import org.nypl.simplified.accounts.api.AccountProviderDescription
 import org.nypl.simplified.accounts.registry.api.AccountProviderRegistryStatus
+import org.nypl.simplified.accounts.registry.api.AccountProviderRegistryType
 import org.nypl.simplified.buildconfig.api.BuildConfigurationServiceType
+import org.nypl.simplified.profiles.controller.api.ProfilesControllerType
 import org.nypl.simplified.taskrecorder.api.TaskResult
 import org.nypl.simplified.threads.UIThread
 import org.nypl.simplified.ui.errorpage.ErrorPageParameters
 import org.nypl.simplified.ui.main.MainNavigation
 import org.nypl.simplified.ui.settings.SettingsDebugModel
 import org.nypl.simplified.ui.views.Views
+import org.thepalaceproject.mdm.MDMDataServiceType
+import java.net.URI
 
 class AccountListRegistryViews(
   private val accountList: RecyclerView,
@@ -90,21 +94,13 @@ class AccountListRegistryViews(
       }
 
       views.searchText.addTextChangedListener {
-        views.updateAdapterFilter(
-          views.searchText.text
-            .trim()
-            .toString(),
-        )
+        views.updateAdapterFilter()
       }
 
       views.searchText.setOnEditorActionListener { v, actionId, event ->
         return@setOnEditorActionListener if (actionId == EditorInfo.IME_ACTION_DONE) {
           views.keyboardHide()
-          views.updateAdapterFilter(
-            views.searchText.text
-              .trim()
-              .toString(),
-          )
+          views.updateAdapterFilter()
           true
         } else {
           false
@@ -127,17 +123,81 @@ class AccountListRegistryViews(
     Views.setVisible(this.accountList, true)
   }
 
-  private fun updateAdapterFilter(text: String) {
+  private fun updateAdapterFilter() {
+    this.refilter()
+    this.accountList.scrollToPosition(0)
+
+    val text = this.searchText.text.trim()
     if (text.isBlank()) {
-      this.accountListFilterController.filterUnset()
       AccountListRegistrySearchAccessibility.searchCleared()
     } else {
-      this.accountListFilterController.filterSet { account ->
-        account.title.contains(text, ignoreCase = true)
-      }
       AccountListRegistrySearchAccessibility.searchChanged(this.searchText)
     }
-    this.accountList.scrollToPosition(0)
+  }
+
+  /**
+   * Re-evaluate the active filters and push the result through the filter controller.
+   *
+   * This should be called whenever any of the filter inputs may have changed: the search
+   * term, the managed device (MDM) configuration, or the patron's accounts.
+   */
+
+  fun refilter() {
+    val services =
+      Services.serviceDirectory()
+    val registry =
+      services.requireService(AccountProviderRegistryType::class.java)
+    val searchTerm =
+      this.searchText.text
+        .trim()
+        .toString()
+    val filter =
+      AccountListRegistryFilter(
+        searchTerm = searchTerm,
+        mdmLibraryURIs = this.mdmAllowedLibraryURIs(),
+        accountProviderURIs = this.accountProviderURIs(),
+        defaultProviderURI = registry.defaultProvider.id,
+      )
+    val predicate = filter.predicate()
+    if (predicate == null) {
+      this.accountListFilterController.filterUnset()
+    } else {
+      this.accountListFilterController.filterSet(predicate)
+    }
+  }
+
+  private fun mdmAllowedLibraryURIs(): Set<URI> {
+    val services =
+      Services.serviceDirectory()
+    val profiles =
+      services.requireService(ProfilesControllerType::class.java)
+    if (!profiles.profileCurrent().preferences().enableMDMLibraries) {
+      return emptySet()
+    }
+
+    val mdmDataService =
+      services.requireService(MDMDataServiceType::class.java)
+    val data =
+      mdmDataService.mostRecent()
+    if (data == null) {
+      return emptySet()
+    }
+
+    return data.parseResult.configuration.libraryURIs
+      .toSet()
+  }
+
+  private fun accountProviderURIs(): Set<URI> {
+    val services =
+      Services.serviceDirectory()
+    val profiles =
+      services.requireService(ProfilesControllerType::class.java)
+
+    return profiles
+      .profileCurrent()
+      .accountsByProvider()
+      .keys
+      .toSet()
   }
 
   private fun showSwipeIndicator() {
@@ -148,6 +208,7 @@ class AccountListRegistryViews(
   }
 
   fun submitAccountProviderDescriptionList(descriptions: List<AccountProviderDescription>?) {
+    this.refilter()
     this.accountListFilterController.submit(descriptions ?: listOf())
   }
 
