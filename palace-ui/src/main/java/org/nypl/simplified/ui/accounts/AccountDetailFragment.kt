@@ -85,15 +85,12 @@ class AccountDetailFragment :
     LocationServices.getFusedLocationProviderClient(this.requireActivity())
   }
 
-  private val locationPermissions =
-    arrayOf(
-      Manifest.permission.ACCESS_FINE_LOCATION,
-      Manifest.permission.ACCESS_COARSE_LOCATION,
-    )
+  private val locationPermission =
+    Manifest.permission.ACCESS_COARSE_LOCATION
 
   private val locationPermissionCallback =
-    this.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
-      if (results.values.all { it }) {
+    this.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+      if (granted) {
         this.openCardCreatorWebView()
       } else if (!this.shouldShowRationale()) {
         this.showSettingsDialog()
@@ -1102,15 +1099,11 @@ class AccountDetailFragment :
   }
 
   private fun isLocationPermissionGranted(): Boolean =
-    this.locationPermissions.all { permission ->
-      ContextCompat.checkSelfPermission(this.requireContext(), permission) ==
-        PackageManager.PERMISSION_GRANTED
-    }
+    ContextCompat.checkSelfPermission(this.requireContext(), this.locationPermission) ==
+      PackageManager.PERMISSION_GRANTED
 
   private fun shouldShowRationale(): Boolean =
-    this.locationPermissions.all { permission ->
-      ActivityCompat.shouldShowRequestPermissionRationale(this.requireActivity(), permission)
-    }
+    ActivityCompat.shouldShowRequestPermissionRationale(this.requireActivity(), this.locationPermission)
 
   private fun openAppSettings() {
     try {
@@ -1183,7 +1176,7 @@ class AccountDetailFragment :
   }
 
   private fun requestLocationPermissions() {
-    this.locationPermissionCallback.launch(this.locationPermissions)
+    this.locationPermissionCallback.launch(this.locationPermission)
   }
 
   override fun onBackButtonPressed(): Result {
