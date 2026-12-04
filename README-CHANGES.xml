@@ -1650,6 +1650,7 @@
             <c:ticket id="PP-5638"/>
           </c:tickets>
         </c:change>
+        <c:change date="2026-12-04T00:00:00+00:00" summary="Drop the use of fine location."/>
       </c:changes>
     </c:release>
   </c:releases>
