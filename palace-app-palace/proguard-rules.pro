@@ -185,6 +185,52 @@
     rx.internal.util.atomic.LinkedQueueNode consumerNode;
 }
 
+# Jackson's JsonNode — string-based allowlist check.
+#
+# The DmJsonRestrictedDeserializers (com.io7m.dixmont.core) carried by
+# webpub-core gates deserializers with string-based canonical-name
+# comparisons (WPMModule.createDeserializers()), e.g.
+#   java.util.Map<java.lang.String,com.fasterxml.jackson.databind.JsonNode>
+# for WPMLinkProperties.extensionProperties (@JsonAnySetter).
+#
+# Under R8 full mode com.fasterxml.jackson.databind.JsonNode is renamed (to
+# e.g. zh3) and its Signature attribute becomes `Lzh3;`, so the runtime type
+# canonical name is
+#   java.util.Map<java.lang.String,zh3>
+# and never matches the whitelist entry, throwing
+#   IllegalArgumentException: Deserializing a value of type
+#     java.util.Map<java.lang.String,zh3> is not allowed
+# which fails the registry page fetch at startup and leaves the app unable to
+# populate the library list.
+#
+# Keeping JsonNode restores the canonical name used in the whitelist check,
+# and keeps the generic signature of the (kept) first-party
+# WPMLinkProperties.extensionProperties field intact.
+-keep class com.fasterxml.jackson.databind.JsonNode {
+    *;
+}
+
+# jsoup's entity loader — resource lookup by class.
+#
+# org.jsoup.nodes.Entities loads its entity tables (entities-base.properties,
+# entities-full.properties) at class-init time via
+#   Entities.class.getResourceAsStream("entities-base.properties")
+# with a relative path, which the class loader resolves relative to the
+# *runtime* class of org.jsoup.nodes.Entities. Under R8 full mode that class
+# is renamed to a flat name (e.g. py1), so the resource path resolves to the
+# classpath root ("entities-base.properties") instead of
+# "org/jsoup/nodes/entities-base.properties", the lookup returns null, and
+# Properties.load(null) throws
+#   NullPointerException: inStream parameter is null
+# inside Entities$EscapeMode.<clinit> (via oy1 -> py1), which takes down the
+# OPDS acquisition entry parser with
+#   java.lang.ExceptionInInitializerError
+# Keeping the class name of org.jsoup.nodes.Entities restores the relative
+# resource lookup.
+-keep class org.jsoup.nodes.Entities {
+    *;
+}
+
 # WebPub core model classes are (de)serialized reflectively by Jackson
 # (WPMManifest / WPMMetadata via WPMMappers.createMapper()). Everything under
 # org.thepalaceproject is now kept by the broad rule above, which covers
