@@ -51,15 +51,15 @@ internal object DBQAccountProviderDescriptionPut : DBQAccountProviderDescription
         st.setString(1, description.id.toString())
 
         val timestamp = description.updated.toString()
-        st.setString(2, description.title)
-        st.setString(3, description.description)
-        st.setString(4, timestamp)
+        st.setString(2, timestamp)
+        st.setString(3, description.title)
+        st.setString(4, description.description)
         st.setString(5, "DBSerializationProto1")
         st.setBytes(6, data)
 
-        st.setString(7, description.title)
-        st.setString(8, description.description)
-        st.setString(9, timestamp)
+        st.setString(7, timestamp)
+        st.setString(8, description.title)
+        st.setString(9, description.description)
         st.setString(10, "DBSerializationProto1")
         st.setBytes(11, data)
 

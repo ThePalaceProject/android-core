@@ -13,6 +13,7 @@ import org.nypl.simplified.accounts.json.AccountProviderDescriptionCollectionSer
 import org.nypl.simplified.tests.mocking.MockAccountProviders
 import org.thepalaceproject.db.DBFactory
 import org.thepalaceproject.db.api.DBParameters
+import org.thepalaceproject.db.api.DBTransactionType
 import org.thepalaceproject.db.api.DBType
 import org.thepalaceproject.db.api.queries.DBQAccountProviderDescriptionDeleteType
 import org.thepalaceproject.db.api.queries.DBQAccountProviderDescriptionGetType
@@ -116,6 +117,73 @@ class DBAccountTest {
       Assertions.assertEquals(w.updated, r.updated)
       Assertions.assertEquals(w, r)
     }
+  }
+
+  /**
+   * The extract columns written by the put query are in the correct column order.
+   */
+
+  @Test
+  fun testAccountProviderDescriptionPutExtractColumns() {
+    this.database.openTransaction().use { t ->
+
+      val w =
+        AccountProviderDescription(
+          id = URI.create("urn:uuid:c7b2959b-8986-49d6-90d6-d4057a3b2900"),
+          title = "Example Library",
+          description = "A test library",
+          updated = OffsetDateTime.now(ZoneOffset.UTC),
+          links = listOf(),
+          images = listOf(),
+        )
+
+      t.execute(DBQAccountProviderDescriptionPutType::class.java, listOf(w))
+
+      val expectedTimestamp =
+        w.updated.withOffsetSameInstant(ZoneOffset.UTC).toString()
+
+      run {
+        val (timestamp, title, description) =
+          rawExtractColumns(t, w.id)
+        Assertions.assertEquals(expectedTimestamp, timestamp)
+        Assertions.assertEquals("Example Library", title)
+        Assertions.assertEquals("A test library", description)
+      }
+
+      /*
+       * The ON CONFLICT branch writes the same columns correctly.
+       */
+
+      val updated =
+        w.copy(
+          title = "Updated Library",
+          description = "Updated description",
+        )
+      t.execute(DBQAccountProviderDescriptionPutType::class.java, listOf(updated))
+
+      run {
+        val (timestamp, title, description) =
+          rawExtractColumns(t, w.id)
+        Assertions.assertEquals(expectedTimestamp, timestamp)
+        Assertions.assertEquals("Updated Library", title)
+        Assertions.assertEquals("Updated description", description)
+      }
+    }
+  }
+
+  private fun rawExtractColumns(
+    transaction: DBTransactionType,
+    id: URI,
+  ): Triple<String, String, String> {
+    return transaction.connection.connection
+      .prepareStatement("SELECT apd_updated_time_last, apd_title, apd_description FROM account_provider_descriptions WHERE apd_id = ?")
+      .use { statement ->
+        statement.setString(1, id.toString())
+        statement.executeQuery().use { resultSet ->
+          Assertions.assertTrue(resultSet.next(), "No extract columns found")
+          Triple(resultSet.getString(1), resultSet.getString(2), resultSet.getString(3))
+        }
+      }
   }
 
   @Test
