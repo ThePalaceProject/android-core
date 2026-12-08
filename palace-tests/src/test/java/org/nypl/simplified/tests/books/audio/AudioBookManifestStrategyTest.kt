@@ -303,6 +303,28 @@ class AudioBookManifestStrategyTest {
     Assertions.assertEquals(AudioBookSucceedingParsers.playerManifest, success.result.manifest)
   }
 
+  @Test
+  fun testNetworkCheckThrowsReturnsFailure() {
+    val strategy =
+      AudioBookStrategy(
+        context = this.context,
+        request = AudioBookManifestRequest(
+          authorizationHandler = this.authHandler,
+          cacheDirectory = File(tempFolder, "cache"),
+          contentType = BookFormats.audioBookGenericMimeTypes().first(),
+          httpClient = this.httpClient,
+          isNetworkAvailable = { throw IllegalStateException("network check failed") },
+          palaceID = PlayerPalaceID("6c15709a-b9cd-4eb8-815a-309f5d738a11"),
+          services = this.services,
+          target = AudioBookLink.Manifest(URI.create("http://www.example.com")),
+        )
+      )
+
+    val failure = strategy.execute() as TaskResult.Failure
+    Assertions.assertEquals("network check failed", failure.resolutionOf(0).message)
+    Assertions.assertEquals(IllegalStateException::class.java, failure.resolutionOf(0).exception?.javaClass)
+  }
+
   /**
    * Some magic needed to mock calls via Kotlin.
    *

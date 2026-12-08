@@ -71,6 +71,9 @@ class AudioBookStrategy(
     } catch (e: Exception) {
       this.logger.error("Error during fulfillment: ", e)
       val message = e.message ?: e.javaClass.name
+      if (this.taskRecorder.currentStep() == null) {
+        this.taskRecorder.beginNewStep("Checking network availability.")
+      }
       this.taskRecorder.currentStepFailedAppending(
         message = message,
         errorCode = message,
