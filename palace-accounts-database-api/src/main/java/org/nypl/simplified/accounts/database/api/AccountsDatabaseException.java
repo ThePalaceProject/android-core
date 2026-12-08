@@ -1,5 +1,7 @@
 package org.nypl.simplified.accounts.database.api;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -22,7 +24,8 @@ public abstract class AccountsDatabaseException extends Exception {
       final String message,
       final List<Exception> causes) {
     super(Objects.requireNonNull(message, "Message"));
-    this.causes = Objects.requireNonNull(causes, "Causes");
+    this.causes = Collections.unmodifiableList(
+        new ArrayList<>(Objects.requireNonNull(causes, "Causes")));
   }
 
   /**
@@ -39,7 +42,8 @@ public abstract class AccountsDatabaseException extends Exception {
       final List<Exception> causes) {
     super(Objects.requireNonNull(message, "Message"),
         Objects.requireNonNull(cause, "Cause"));
-    this.causes = Objects.requireNonNull(causes, "Causes");
+    this.causes = Collections.unmodifiableList(
+        new ArrayList<>(Objects.requireNonNull(causes, "Causes")));
   }
 
   /**
