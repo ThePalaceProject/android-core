@@ -141,6 +141,21 @@ object AccountSAML20Model {
         webViewDataDir = webViewDataDirectory,
       )
 
+    /*
+     * The previous WebView, if any, is no longer required for this login
+     * attempt. Destroy it so that its native resources are released before
+     * a new one is constructed. The view passed in the state objects always
+     * refers to the most recently constructed view.
+     */
+    val previousView = this.webView.get()
+    if (previousView != null) {
+      try {
+        previousView.destroy()
+      } catch (e: Throwable) {
+        this.logger.debug("Failed to destroy the previous web view: ", e)
+      }
+    }
+
     val view = WebView(application)
     view.webViewClient = webClient
     view.settings.javaScriptEnabled = true
