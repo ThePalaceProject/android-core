@@ -79,7 +79,7 @@ class DBTest {
     this.database.openConnection().use { c ->
       c.openTransaction().use { t ->
         assertEquals(
-          1134,
+          1641,
           t.execute(DBQAccountProviderDescriptionListType::class.java,
           DBQAccountProviderDescriptionListType.Parameters(null, 10000)).size)
       }

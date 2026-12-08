@@ -21,7 +21,7 @@ info()
 
 info "Downloading webpub jar"
 
-wget -c https://repo1.maven.org/maven2/org/thepalaceproject/webpub/org.thepalaceproject.webpub.cmdline/1.2.0/org.thepalaceproject.webpub.cmdline-1.2.0-main.jar ||
+wget -c https://repo1.maven.org/maven2/org/thepalaceproject/webpub/org.thepalaceproject.webpub.cmdline/1.5.0/org.thepalaceproject.webpub.cmdline-1.5.0-main.jar ||
   fatal "could not download webpub"
 
 sha256sum -c .ci-local/webpub.jar.sha256 ||
@@ -34,7 +34,7 @@ sha256sum -c .ci-local/webpub.jar.sha256 ||
 rm -f providers.db ||
   fatal "Failed to remove provider database."
 
-java -jar org.thepalaceproject.webpub.cmdline-1.2.0-main.jar \
+java -jar org.thepalaceproject.webpub.cmdline-1.5.0-main.jar \
   bundle-catalogs \
   --start https://registry.palaceproject.io/libraries \
   --output-file providers.db ||
