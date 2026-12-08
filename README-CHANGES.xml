@@ -1590,7 +1590,7 @@
         <c:change date="2026-11-09T00:00:00+00:00" summary="Report boot process failures to the diagnostics backend."/>
       </c:changes>
     </c:release>
-    <c:release date="2026-12-08T19:09:08+00:00" is-open="true" ticket-system="org.lyrasis.jira" version="1.34.0">
+    <c:release date="2026-12-08T00:00:00+00:00" is-open="true" ticket-system="org.lyrasis.jira" version="1.34.0">
       <c:changes>
         <c:change date="2026-11-12T00:00:00+00:00" summary="Fix the catalog not updating a book's status (for example, the borrow button) after borrowing completes."/>
         <c:change date="2026-11-18T00:00:00+00:00" summary="Show the library's own message when a sign-in is refused, honouring the show_title option.">
@@ -1651,37 +1651,37 @@
           </c:tickets>
         </c:change>
         <c:change date="2026-12-04T00:00:00+00:00" summary="Drop the use of fine location."/>
-        <c:change date="2026-12-08T00:00:00+00:00" summary="Return a failure result when the network check throws.">
+        <c:change date="2026-12-08T00:00:00+00:00" summary="Fix a crash when the network check cannot be completed during audiobook downloads.">
           <c:tickets>
             <c:ticket id="PP-5795"/>
           </c:tickets>
         </c:change>
-        <c:change date="2026-12-08T00:00:00+00:00" summary="Make AccountsDatabaseException.causes() unmodifiable.">
+        <c:change date="2026-12-08T00:00:00+00:00" summary="Make the causes exposed by account database exceptions read-only.">
           <c:tickets>
             <c:ticket id="PP-5794"/>
           </c:tickets>
         </c:change>
-        <c:change date="2026-12-08T00:00:00+00:00" summary="Log token-update callback failures in the analytics consume path.">
+        <c:change date="2026-12-08T00:00:00+00:00" summary="Log failures updating account tokens during analytics processing.">
           <c:tickets>
             <c:ticket id="PP-5793"/>
           </c:tickets>
         </c:change>
-        <c:change date="2026-12-08T00:00:00+00:00" summary="Skip corrupt book entries instead of failing the database.">
+        <c:change date="2026-12-08T00:00:00+00:00" summary="Corrupt book entries no longer prevent the rest of the library from loading.">
           <c:tickets>
             <c:ticket id="PP-5745"/>
           </c:tickets>
         </c:change>
-        <c:change date="2026-12-08T00:00:00+00:00" summary="Write provider description extract columns in column order.">
+        <c:change date="2026-12-08T00:00:00+00:00" summary="Fix library provider metadata being written to the wrong database columns.">
           <c:tickets>
             <c:ticket id="PP-5749"/>
           </c:tickets>
         </c:change>
-        <c:change date="2026-12-08T00:00:00+00:00" summary="Regenerate providers.db with palace-webpub 1.5.0.">
+        <c:change date="2026-12-08T00:00:00+00:00" summary="Update library provider data to the latest registry content.">
           <c:tickets>
             <c:ticket id="PP-5749"/>
           </c:tickets>
         </c:change>
-        <c:change date="2026-12-08T19:09:08+00:00" summary="Destroy the previous SAML WebView when a new attempt starts.">
+        <c:change date="2026-12-08T00:00:00+00:00" summary="Release the web view from a previous SAML login attempt when a new one starts.">
           <c:tickets>
             <c:ticket id="PP-5786"/>
           </c:tickets>
