@@ -27,17 +27,21 @@ class CirculationAnalyticsSystem(
 
   private fun consumeEvent(event: AnalyticsEvent) {
     this.logger.debug("received event {}", event::class.simpleName)
-    when (event) {
-      is AnalyticsEvent.BookOpened -> {
-        event.targetURI?.let { target ->
-          postURI(event.onAccessTokenUpdated, target, event.credentials)
+    try {
+      when (event) {
+        is AnalyticsEvent.BookOpened -> {
+          event.targetURI?.let { target ->
+            postURI(event.onAccessTokenUpdated, target, event.credentials)
+          }
+          this.logger.debug("consuming 'BookOpened' event for {}", event.targetURI)
         }
-        this.logger.debug("consuming 'BookOpened' event for {}", event.targetURI)
-      }
 
-      else -> {
-        // All other events are silently dropped
+        else -> {
+          // All other events are silently dropped
+        }
       }
+    } catch (e: Exception) {
+      this.logger.error("error consuming event {}: ", event::class.simpleName, e)
     }
   }
 
