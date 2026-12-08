@@ -176,26 +176,21 @@ class BookDatabase private constructor(
     ): BookDatabaseType {
       LOG.debug("opening book database: {}", directory)
       val maps = BookMaps()
-      val errors = ArrayList<Exception>()
 
-      openAllBooks(
-        context = context,
-        parser = parser,
-        serializer = serializer,
-        formats = formats,
-        account = owner,
-        directory = directory,
-        maps = maps,
-        errors = errors,
-        httpClient = httpClient,
-      )
-
-      if (errors.isNotEmpty()) {
-        errors.forEach { exception -> LOG.debug("error opening book database: ", exception) }
-        throw BookDatabaseException(
-          "One or more errors occurred whilst trying to open a book database.",
-          errors,
+      val problems =
+        openAllBooks(
+          context = context,
+          parser = parser,
+          serializer = serializer,
+          formats = formats,
+          account = owner,
+          directory = directory,
+          maps = maps,
+          httpClient = httpClient,
         )
+
+      for ((bookName, problem) in problems) {
+        LOG.warn("skipping book {}: ", bookName, problem)
       }
 
       return BookDatabase(
@@ -217,22 +212,30 @@ class BookDatabase private constructor(
       account: AccountID,
       directory: File,
       maps: BookMaps,
-      errors: MutableList<Exception>,
       httpClient: LSHTTPClientType,
-    ) {
+    ): List<Pair<String, Throwable>> {
       if (!directory.exists()) {
         directory.mkdirs()
       }
 
-      if (!directory.isDirectory) {
-        errors.add(IOException("Not a directory: $directory"))
+      val bookDirs = directory.list()
+      if (bookDirs == null) {
+        throw BookDatabaseException(
+          "Not a directory: $directory",
+          listOf(IOException("Not a directory: $directory")),
+        )
       }
 
-      val bookDirs = directory.list()
-      if (bookDirs != null) {
-        for (bookID in bookDirs) {
-          LOG.debug("opening book: {}/{}", directory, bookID)
-          val bookDirectory = File(directory, bookID)
+      val problems = ArrayList<Pair<String, Throwable>>()
+
+      for (bookID in bookDirs) {
+        LOG.debug("opening book: {}/{}", directory, bookID)
+        val bookDirectory = File(directory, bookID)
+        try {
+          if (!bookDirectory.isDirectory) {
+            throw IOException("Not a directory: $bookDirectory")
+          }
+
           val entry =
             openOneEntry(
               context = context,
@@ -242,13 +245,17 @@ class BookDatabase private constructor(
               accountID = account,
               directory = bookDirectory,
               maps = maps,
-              errors = errors,
               name = bookID,
               httpClient = httpClient,
-            ) ?: continue
+            )
           maps.addEntry(entry)
+        } catch (e: Exception) {
+          LOG.debug("error opening book {}: ", bookID, e)
+          problems.add(Pair(bookID, e))
         }
       }
+
+      return problems
     }
 
     private fun openOneEntry(
@@ -259,50 +266,40 @@ class BookDatabase private constructor(
       accountID: AccountID,
       directory: File,
       maps: BookMaps,
-      errors: MutableList<Exception>,
       name: String,
       httpClient: LSHTTPClientType,
-    ): BookDatabaseEntry? {
-      try {
-        LOG.debug("open: {}", directory)
+    ): BookDatabaseEntry {
+      LOG.debug("open: {}", directory)
 
-        if (!directory.isDirectory) {
-          return null
+      val bookId = BookID.create(name)
+      val fileMeta = File(directory, "meta.json")
+      val entry: FeedEntryBook =
+        FileInputStream(fileMeta).use { stream ->
+          parser.parseEntry(accountID, stream)
         }
 
-        val bookId = BookID.create(name)
-        val fileMeta = File(directory, "meta.json")
-        val entry: FeedEntryBook =
-          FileInputStream(fileMeta).use { stream ->
-            parser.parseEntry(accountID, stream)
-          }
+      val cover = fileOrNull(directory, BookDatabaseEntry.COVER_FILENAME)
+      val thumb = fileOrNull(directory, BookDatabaseEntry.THUMB_FILENAME)
 
-        val cover = fileOrNull(directory, BookDatabaseEntry.COVER_FILENAME)
-        val thumb = fileOrNull(directory, BookDatabaseEntry.THUMB_FILENAME)
-
-        val book =
-          Book(
-            id = bookId,
-            account = accountID,
-            cover = cover,
-            thumbnail = thumb,
-            entry = entry,
-            formats = listOf(),
-          )
-
-        return BookDatabaseEntry(
-          context = context,
-          bookDir = directory,
-          serializer = serializer,
-          formats = formats,
-          bookRef = book,
-          onDelete = Runnable { maps.delete(bookId) },
-          httpClient = httpClient,
+      val book =
+        Book(
+          id = bookId,
+          account = accountID,
+          cover = cover,
+          thumbnail = thumb,
+          entry = entry,
+          formats = listOf(),
         )
-      } catch (e: IOException) {
-        errors.add(e)
-        return null
-      }
+
+      return BookDatabaseEntry(
+        context = context,
+        bookDir = directory,
+        serializer = serializer,
+        formats = formats,
+        bookRef = book,
+        onDelete = Runnable { maps.delete(bookId) },
+        httpClient = httpClient,
+      )
     }
   }
 }

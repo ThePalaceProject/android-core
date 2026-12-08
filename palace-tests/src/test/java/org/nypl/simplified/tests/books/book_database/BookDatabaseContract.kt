@@ -34,6 +34,7 @@ import org.nypl.simplified.books.book_database.api.BookDatabaseEntryFormatHandle
 import org.nypl.simplified.books.book_database.api.BookDatabaseEntryFormatHandle.BookDatabaseEntryFormatHandleAudioBook
 import org.nypl.simplified.books.book_database.api.BookDatabaseEntryFormatHandle.BookDatabaseEntryFormatHandleEPUB
 import org.nypl.simplified.books.book_database.api.BookDatabaseEntryFormatHandle.BookDatabaseEntryFormatHandlePDF
+import org.nypl.simplified.books.book_database.api.BookDatabaseException
 import org.nypl.simplified.books.book_database.api.BookDatabaseEntryType
 import org.nypl.simplified.files.DirectoryUtilities
 import org.nypl.simplified.links.Link
@@ -171,6 +172,96 @@ OPDS12FeedConverter.convertEntry(this.accountID, OPDSAcquisitionFeedEntry.newBui
     Assertions.assertEquals(database1.entry(id0).book.id.value(), entry0.id)
     Assertions.assertEquals(database1.entry(id1).book.id.value(), entry1.id)
     Assertions.assertEquals(database1.entry(id2).book.id.value(), entry2.id)
+  }
+
+  /**
+   * A corrupt book entry is skipped, the rest of the database still opens.
+   *
+   * @throws Exception On errors
+   */
+
+  @Test
+  fun testOpenSkipsCorruptBook() {
+    val parser = FeedEntryParser(OPDSJSONParser.newParser())
+    val serializer = FeedEntrySerializer(OPDSJSONSerializer.newSerializer())
+    val directory = DirectoryUtilities.directoryCreateTemporary()
+
+    val database0 =
+      BookDatabase.open(context = context(),
+        parser = parser,
+        serializer = serializer,
+        formats = BookFormatsTesting.supportsEverything,
+        owner = accountID,
+        directory = directory,
+        httpClient = this.httpClient
+      )
+
+    val entry0 =
+      OPDS12FeedConverter.convertEntry(this.accountID, OPDSAcquisitionFeedEntry.newBuilder(
+          "a",
+          "Title",
+          DateTime.now(),
+          OPDSAvailabilityOpenAccess.get(null)
+        )
+          .build())
+
+    val entry1 =
+      OPDS12FeedConverter.convertEntry(this.accountID, OPDSAcquisitionFeedEntry.newBuilder(
+          "b",
+          "Title",
+          DateTime.now(),
+          OPDSAvailabilityOpenAccess.get(null)
+        )
+          .build())
+
+    val id0 = BookID.create("a")
+    database0.createOrUpdate(id0, entry0)
+    val id1 = BookID.create("b")
+    database0.createOrUpdate(id1, entry1)
+
+    val fileMeta = File(File(directory, "a"), "meta.json")
+    fileMeta.writeText("this is not valid JSON")
+
+    val database1 =
+      BookDatabase.open(context = context(),
+        parser = parser,
+        serializer = serializer,
+        formats = BookFormatsTesting.supportsEverything,
+        owner = accountID,
+        directory = directory,
+        httpClient = this.httpClient
+      )
+
+    Assertions.assertFalse(database1.books().contains(id0))
+    Assertions.assertTrue(database1.books().contains(id1))
+    Assertions.assertEquals(1L, database1.books().size.toLong())
+  }
+
+  /**
+   * Opening a database whose directory is not a directory throws.
+   *
+   * @throws Exception On errors
+   */
+
+  @Test
+  fun testOpenNotADirectory() {
+    val parser = FeedEntryParser(OPDSJSONParser.newParser())
+    val serializer = FeedEntrySerializer(OPDSJSONSerializer.newSerializer())
+    val file = File.createTempFile("book-database", ".tmp")
+    try {
+      Assertions.assertThrows(BookDatabaseException::class.java) {
+        BookDatabase.open(context = context(),
+          parser = parser,
+          serializer = serializer,
+          formats = BookFormatsTesting.supportsEverything,
+          owner = accountID,
+          directory = file,
+          httpClient = this.httpClient
+        )
+      }
+    } finally {
+      file.delete()
+    }
   }
 
   /**
