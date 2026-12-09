@@ -512,7 +512,7 @@ class ProfileAccountLogoutTask(
             uri = uri,
             credentials = null,
             method = "GET",
-          ).get()
+          ).get(60L, TimeUnit.SECONDS)
       } catch (e: TimeoutException) {
         val message = this.logoutStrings.logoutOPDSFeedTimedOut
         this.steps.currentStepFailed(
