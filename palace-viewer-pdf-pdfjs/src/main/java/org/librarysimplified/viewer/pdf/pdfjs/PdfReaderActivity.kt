@@ -1,7 +1,6 @@
 package org.librarysimplified.viewer.pdf.pdfjs
 
 import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
@@ -15,11 +14,13 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.async
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.joda.time.DateTime
 import org.librarysimplified.services.api.Services
 import org.nypl.drm.core.ContentProtectionProvider
@@ -96,6 +97,7 @@ class PdfReaderActivity : AppCompatActivity() {
 
   private var backgroundThread: ExecutorService? = null
   private var pdfServer: PdfServer? = null
+  private var isDestroyed = false
   private var isSidebarOpen = true
   private var isSettingsOpen: Boolean = false
   private var documentPageIndex: Int = 0
@@ -210,6 +212,10 @@ class PdfReaderActivity : AppCompatActivity() {
     params: PdfReaderParameters,
     isSavedInstanceStateNull: Boolean,
   ) {
+    if (this.isDestroyed) {
+      return
+    }
+
     this.loadingBar.visibility = View.GONE
 
     if (isSavedInstanceStateNull) {
@@ -355,17 +361,18 @@ class PdfReaderActivity : AppCompatActivity() {
     // Create an immediately-closed socket to get a free port number.
     val ephemeralSocket = ServerSocket(0).apply { this.close() }
 
-    val createPdfOperation =
-      GlobalScope.async {
+    this.lifecycleScope.launch(Dispatchers.IO) {
+      val server =
         try {
-          this@PdfReaderActivity.pdfServer =
-            PdfServer.create(
-              contentProtections = contentProtections,
-              context = this@PdfReaderActivity.application,
-              drmInfo = drmInfo,
-              pdfFile = pdfFile,
-              port = ephemeralSocket.localPort,
-            )
+          PdfServer.create(
+            contentProtections = contentProtections,
+            context = this@PdfReaderActivity.application,
+            drmInfo = drmInfo,
+            pdfFile = pdfFile,
+            port = ephemeralSocket.localPort,
+          )
+        } catch (e: CancellationException) {
+          throw e
         } catch (exception: Exception) {
           val diagnostics =
             this@PdfReaderActivity.services.requireService(DiagnosticsServiceType::class.java)
@@ -395,26 +402,50 @@ class PdfReaderActivity : AppCompatActivity() {
               ),
             throwable = exception,
           )
-          this@PdfReaderActivity.showErrorWithRunnable(
-            context = this@PdfReaderActivity,
-            title = exception.message ?: "",
-            failure = exception,
-            execute = {
-              this@PdfReaderActivity.finish()
-            },
+
+          this@PdfReaderActivity.log.error("error: {}: ", exception.message ?: "", exception)
+
+          if (isActive) {
+            try {
+              withContext(Dispatchers.Main) {
+                if (isActive) {
+                  MaterialAlertDialogBuilder(this@PdfReaderActivity)
+                    .setTitle(exception.message ?: "")
+                    .setMessage(exception.localizedMessage)
+                    .setNegativeButton(R.string.Dismiss) { dialog, _ -> dialog.dismiss() }
+                    .setOnDismissListener {
+                      this@PdfReaderActivity.finish()
+                    }.show()
+                }
+              }
+            } catch (e: CancellationException) {
+              // The activity was destroyed while switching to the main thread.
+            }
+          }
+
+          return@launch
+        }
+
+      try {
+        withContext(Dispatchers.Main) {
+          this@PdfReaderActivity.pdfServer = server
+          server.start()
+
+          this@PdfReaderActivity.webView.loadUrl(
+            "http://localhost:${server.port}/assets/pdf-viewer/viewer.html?file=%2Fbook.pdf#page=${this@PdfReaderActivity.documentPageIndex}",
           )
         }
-      }
+      } catch (e: CancellationException) {
+        // The activity was destroyed while the server was being created; the
+        // main-thread work was never allowed to run. Stop the server so it is
+        // not leaked (onDestroy has already run by this point).
+        try {
+          server.stop()
+        } catch (t: Throwable) {
+          this@PdfReaderActivity.log.debug("Failed to stop PDF server: ", t)
+        }
 
-    GlobalScope.launch(Dispatchers.Main) {
-      createPdfOperation.await()
-
-      this@PdfReaderActivity.pdfServer?.let {
-        it.start()
-
-        this@PdfReaderActivity.webView.loadUrl(
-          "http://localhost:${it.port}/assets/pdf-viewer/viewer.html?file=%2Fbook.pdf#page=${this@PdfReaderActivity.documentPageIndex}",
-        )
+        throw e
       }
     }
   }
@@ -464,6 +495,8 @@ class PdfReaderActivity : AppCompatActivity() {
   }
 
   override fun onDestroy() {
+    this.isDestroyed = true
+
     try {
       this.pdfServer?.stop()
     } catch (e: Throwable) {
@@ -543,24 +576,5 @@ class PdfReaderActivity : AppCompatActivity() {
       bookmark = bookmark,
       ignoreRemoteFailures = true,
     )
-  }
-
-  private fun showErrorWithRunnable(
-    context: Context,
-    title: String,
-    failure: Exception,
-    execute: () -> Unit,
-  ) {
-    this.log.error("error: {}: ", title, failure)
-
-    UIThread.runOnUIThread {
-      MaterialAlertDialogBuilder(context)
-        .setTitle(title)
-        .setMessage(failure.localizedMessage)
-        .setNegativeButton(R.string.Dismiss) { dialog, _ -> dialog.dismiss() }
-        .setOnDismissListener {
-          execute.invoke()
-        }.show()
-    }
   }
 }
