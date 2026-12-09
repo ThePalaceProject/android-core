@@ -6,7 +6,6 @@ import com.google.common.util.concurrent.FluentFuture
 import com.google.common.util.concurrent.ListeningExecutorService
 import com.google.common.util.concurrent.MoreExecutors
 import com.google.common.util.concurrent.SettableFuture
-import com.io7m.junreachable.UnreachableCodeException
 import io.reactivex.Observable
 import io.reactivex.disposables.Disposable
 import io.reactivex.subjects.Subject
@@ -392,7 +391,7 @@ class Controller private constructor(
     if (bookWithStatus != null) {
       return this.profileCurrent().account(bookWithStatus.book.account)
     }
-    throw UnreachableCodeException()
+    return this.profileCurrent().mostRecentAccount()
   }
 
   override fun profileAccountAdobeIDReset(id: AccountID): FluentFuture<TaskResult<*>> {
