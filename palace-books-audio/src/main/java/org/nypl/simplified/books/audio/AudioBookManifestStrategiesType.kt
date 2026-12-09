@@ -3,7 +3,7 @@ package org.nypl.simplified.books.audio
 import android.app.Application
 
 /**
- * A provider of strategies to fulfill/parse/license check manifests.
+ * A provider of strategies to fulfill and parse manifests.
  */
 
 interface AudioBookManifestStrategiesType {

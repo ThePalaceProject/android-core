@@ -2,7 +2,6 @@ package org.nypl.simplified.books.audio
 
 import one.irradia.mime.api.MIMEType
 import org.librarysimplified.audiobook.api.PlayerAuthorizationHandlerType
-import org.librarysimplified.audiobook.license_check.spi.SingleLicenseCheckProviderType
 import org.librarysimplified.audiobook.manifest.api.PlayerPalaceID
 import org.librarysimplified.audiobook.manifest_fulfill.api.ManifestFulfillmentStrategies
 import org.librarysimplified.audiobook.manifest_fulfill.api.ManifestFulfillmentStrategyRegistryType
@@ -19,7 +18,7 @@ import java.util.ServiceLoader
 import java.util.UUID
 
 /**
- * A request to fulfill, parse, and license check an audio book manifest.
+ * A request to fulfill and parse an audio book manifest.
  */
 
 data class AudioBookManifestRequest(
@@ -64,15 +63,6 @@ data class AudioBookManifestRequest(
    */
 
   val loadFallbackData: () -> ManifestFulfilled? = { null },
-  /**
-   * The set of license checks to perform. The default value searches for license checks
-   * registered with [ServiceLoader] on the classpath.
-   */
-
-  val licenseChecks: List<SingleLicenseCheckProviderType> =
-    ServiceLoader
-      .load(SingleLicenseCheckProviderType::class.java)
-      .toList(),
   /**
    * The set of parser extensions to use. The default value searches for parser extensions
    * registered with [ServiceLoader] on the classpath.

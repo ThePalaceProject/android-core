@@ -4,7 +4,7 @@ import org.librarysimplified.audiobook.manifest.api.PlayerManifest
 import org.librarysimplified.audiobook.manifest_fulfill.spi.ManifestFulfilled
 
 /**
- * A downloaded, parsed, and license checked manifest.
+ * A downloaded and parsed manifest.
  */
 
 data class AudioBookManifestData(

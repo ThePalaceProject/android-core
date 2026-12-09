@@ -5,9 +5,12 @@ import org.librarysimplified.audiobook.manifest_fulfill.spi.ManifestFulfillmentS
 import org.nypl.simplified.taskrecorder.api.TaskResult
 
 /**
- * A strategy for obtaining, parsing, and license-checking an audio book manifest. A given
+ * A strategy for obtaining and parsing an audio book manifest. A given
  * strategy may be executed any number of times and should (in the absence of errors) return
  * the same result each time it is executed.
+ *
+ * License checks are not performed by the strategy; they are performed by the player when
+ * the book is opened, via the audiobook library's own license-check machinery.
  */
 
 interface AudioBookStrategyType {

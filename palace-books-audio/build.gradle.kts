@@ -23,8 +23,6 @@ dependencies {
     implementation(libs.palace.audiobook.downloads)
     implementation(libs.palace.audiobook.feedbooks)
     implementation(libs.palace.audiobook.lcp.downloads)
-    implementation(libs.palace.audiobook.license.check.api)
-    implementation(libs.palace.audiobook.license.check.spi)
     implementation(libs.palace.audiobook.manifest.api)
     implementation(libs.palace.audiobook.manifest.fulfill.api)
     implementation(libs.palace.audiobook.manifest.fulfill.basic)

@@ -1696,6 +1696,11 @@
             <c:ticket id="PP-5746"/>
           </c:tickets>
         </c:change>
+        <c:change date="2026-12-09T00:00:00+00:00" summary="Remove the unused license-check plumbing from the audio book manifest strategy.">
+          <c:tickets>
+            <c:ticket id="PP-5758"/>
+          </c:tickets>
+        </c:change>
       </c:changes>
     </c:release>
   </c:releases>

@@ -7,11 +7,6 @@ import one.irradia.mime.api.MIMEType
 import org.librarysimplified.audiobook.api.PlayerDownloadRequest
 import org.librarysimplified.audiobook.api.PlayerResult
 import org.librarysimplified.audiobook.lcp.downloads.LCPDownloads
-import org.librarysimplified.audiobook.license_check.api.LicenseCheckParameters
-import org.librarysimplified.audiobook.license_check.api.LicenseCheckResult
-import org.librarysimplified.audiobook.license_check.api.LicenseChecks
-import org.librarysimplified.audiobook.license_check.spi.SingleLicenseCheckStatus
-import org.librarysimplified.audiobook.manifest.api.PlayerManifest
 import org.librarysimplified.audiobook.manifest.api.PlayerManifestLink
 import org.librarysimplified.audiobook.manifest_fulfill.basic.ManifestFulfillmentBasicParameters
 import org.librarysimplified.audiobook.manifest_fulfill.basic.ManifestFulfillmentBasicType
@@ -402,40 +397,6 @@ class AudioBookStrategy(
         this.append('\n')
       }
     }
-
-  /**
-   * Attempt to perform any required license checks on the manifest.
-   */
-
-  private fun checkManifest(manifest: PlayerManifest): LicenseCheckResult {
-    this.logger.debug("checkManifest")
-
-    val check =
-      LicenseChecks.createLicenseCheck(
-        LicenseCheckParameters(
-          cacheDirectory = this.request.cacheDirectory,
-          checks = this.request.licenseChecks,
-          httpClient = this.request.httpClient,
-          manifest = manifest,
-        ),
-      )
-
-    val checkSubscription =
-      check.events.subscribe { event ->
-        this.onLicenseCheckEvent(event)
-      }
-
-    try {
-      return check.execute()
-    } finally {
-      checkSubscription.dispose()
-    }
-  }
-
-  private fun onLicenseCheckEvent(event: SingleLicenseCheckStatus) {
-    this.logger.debug("onLicenseCheckEvent: {}: {}", event.source, event.message)
-    this.eventSubject.onNext(event.message)
-  }
 
   private fun findExistingStrategy(targetURI: URI): ManifestFulfillmentStrategyType =
     if (this.isOverdrive()) {

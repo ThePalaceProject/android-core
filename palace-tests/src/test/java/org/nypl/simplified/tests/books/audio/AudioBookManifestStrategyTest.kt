@@ -236,7 +236,6 @@ class AudioBookManifestStrategyTest {
           extensions = emptyList(),
           httpClient = this.httpClient,
           isNetworkAvailable = { true },
-          licenseChecks = listOf(),
           manifestParsers = AudioBookSucceedingParsers,
           palaceID = PlayerPalaceID("6c15709a-b9cd-4eb8-815a-309f5d738a11"),
           services = this.services,
@@ -292,7 +291,6 @@ class AudioBookManifestStrategyTest {
           manifestParsers = AudioBookSucceedingParsers,
           isNetworkAvailable = { false },
           strategyRegistry = this.strategies,
-          licenseChecks = listOf(),
           httpClient = this.httpClient,
           palaceID = PlayerPalaceID("6c15709a-b9cd-4eb8-815a-309f5d738a11"),
           cacheDirectory = File(tempFolder, "cache")
