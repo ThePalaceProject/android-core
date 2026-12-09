@@ -333,6 +333,45 @@ OPDS12FeedConverter.convertEntry(this.accountID, OPDSAcquisitionFeedEntry.newBui
   }
 
   /**
+   * Updating a book entry preserves the cover and thumbnail.
+   *
+   * @throws Exception On errors
+   */
+
+  @Test
+  fun testEntryUpdatePreservesCoverAndThumbnail() {
+    val parser = FeedEntryParser(OPDSJSONParser.newParser())
+    val serializer = FeedEntrySerializer(OPDSJSONSerializer.newSerializer())
+    val directory = DirectoryUtilities.directoryCreateTemporary()
+    val database0 =
+      BookDatabase.open(context = context(),
+        parser = parser,
+        serializer = serializer,
+        formats = BookFormatsTesting.supportsEverything,
+        owner = accountID,
+        directory = directory,
+        httpClient = this.httpClient
+      )
+
+    val feedEntry: OPDSAcquisitionFeedEntry = this.acquisitionFeedEntryWithEPUB()
+    val bookID = BookID.create("abcd")
+    val databaseEntry0 = database0.createOrUpdate(bookID, OPDS12FeedConverter.convertEntry(this.accountID, feedEntry))
+
+    databaseEntry0.setCover(copyToTempFile("/org/nypl/simplified/tests/books/empty.jpg"))
+    databaseEntry0.setThumbnail(copyToTempFile("/org/nypl/simplified/tests/books/empty.jpg"))
+
+    val databaseEntry1 = database0.createOrUpdate(bookID, OPDS12FeedConverter.convertEntry(this.accountID, feedEntry))
+
+    val cover = databaseEntry1.book.cover
+    Assertions.assertNotNull(cover)
+    Assertions.assertTrue(cover!!.isFile)
+
+    val thumb = databaseEntry1.book.thumbnail
+    Assertions.assertNotNull(thumb)
+    Assertions.assertTrue(thumb!!.isFile)
+  }
+
+  /**
    * Creating a book database entry for a feed that contains an EPUB acquisition results in an
    * EPUB format. Reopening the database shows that the data is preserved.
    *

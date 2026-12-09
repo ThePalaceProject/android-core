@@ -1691,6 +1691,11 @@
             <c:ticket id="PP-5788"/>
           </c:tickets>
         </c:change>
+        <c:change date="2026-12-09T00:00:00+00:00" summary="Fix newly created or updated book entries losing their cover and thumbnail.">
+          <c:tickets>
+            <c:ticket id="PP-5746"/>
+          </c:tickets>
+        </c:change>
       </c:changes>
     </c:release>
   </c:releases>
