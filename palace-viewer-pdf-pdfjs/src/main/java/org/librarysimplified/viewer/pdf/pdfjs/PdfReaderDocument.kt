@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.readium.r2.shared.util.pdf.PdfDocument
 import org.slf4j.LoggerFactory
+import java.util.concurrent.atomic.AtomicBoolean
 import com.shockwave.pdfium.PdfDocument as PdfiumDocument
 
 class PdfReaderDocument(
@@ -19,7 +20,9 @@ class PdfReaderDocument(
     get() = metadata.title
 
   override fun close() {
-    // Nothing required
+    if (this.closed.compareAndSet(false, true)) {
+      this.core.closeDocument(this.document)
+    }
   }
 
   override val author: String?
@@ -35,6 +38,7 @@ class PdfReaderDocument(
         .map { it.trim() }
         .filter { it.isNotEmpty() }
 
+  private val closed = AtomicBoolean(false)
   private val logger = LoggerFactory.getLogger(PdfReaderDocument::class.java)
   private val metadata: PdfiumDocument.Meta by lazy { core.getDocumentMeta(document) }
 
