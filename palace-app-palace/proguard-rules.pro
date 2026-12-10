@@ -210,6 +210,43 @@
     *;
 }
 
+# Jackson standard-impl annotations — must survive R8.
+#
+# JSONCanonicalization canonicalizes the audiobook manifest via
+#   mapper.treeToValue(objectNode, Map::class.java)
+# (FeedbooksSignatureCheck -> JSONCanonicalization.canonicalize). The untyped
+# map deserialization goes through Jackson's standard deserializers
+# (MapDeserializer, UntypedObjectDeserializer, CollectionDeserializer, ...),
+# which carry a class-level @JacksonStdImpl annotation. Jackson's
+# ClassUtil.isJacksonStdImpl() reads that annotation at runtime to recognize
+# standard deserializers: it drives UntypedObjectDeserializer.resolve()
+# (_clearIfStdImpl), MapDeserializer._standardStringKey
+# (_isStdKeyDeser -> isDefaultKeyDeserializer) and
+# UntypedObjectDeserializer.createContextual() (fast-path instance selection).
+#
+# R8 full mode strips class-level annotations unless explicitly kept, so
+# isJacksonStdImpl() reports "false" for the standard deserializers. The raw
+# cached MapDeserializer for the raw Map type (key type Object, content type
+# Object, content value handler null) is then treated as a custom deserializer.
+# The nested "metadata" -> "http://www.feedbooks.com/audiobooks/rights" map
+# is read through the cached, un-contextualized instance, whose value
+# deserializer is null, and _readAndBindStringKeyMap() calls
+#   valueDes.getObjectIdReader()
+# on that null deserializer, throwing:
+#   java.lang.NullPointerException: Attempt to invoke virtual method
+#   'com.fasterxml.jackson.databind.deser.impl.ObjectIdReader
+#    com.fasterxml.jackson.databind.JsonDeserializer.getObjectIdReader()'
+#   on a null object reference (through reference chain: java.util.LinkedHashMap["metadata"]->java.util.LinkedHashMap["http://www.feedbooks.com/audiobooks/rights"])
+# wrapped as com.fasterxml.jackson.databind.JsonMappingException.
+#
+# The signature check fails, checkManifest() reports
+# PlayerManifestLicenseChecksFailed, and the patron is blocked with
+# "Unable to open audio book" / "License checks failed".
+-keep @com.fasterxml.jackson.databind.annotation.JacksonStdImpl class com.fasterxml.jackson.databind.** {
+    *;
+}
+-keepattributes RuntimeVisibleAnnotations
+
 # jsoup's entity loader — resource lookup by class.
 #
 # org.jsoup.nodes.Entities loads its entity tables (entities-base.properties,

@@ -1711,6 +1711,11 @@
             <c:ticket id="PP-5785"/>
           </c:tickets>
         </c:change>
+        <c:change date="2026-12-10T00:00:00+00:00" summary="Fix audiobooks failing to open.">
+          <c:tickets>
+            <c:ticket id="PP-5814"/>
+          </c:tickets>
+        </c:change>
       </c:changes>
     </c:release>
   </c:releases>
