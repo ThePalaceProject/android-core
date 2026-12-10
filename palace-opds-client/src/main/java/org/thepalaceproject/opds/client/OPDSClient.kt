@@ -1,6 +1,7 @@
 package org.thepalaceproject.opds.client
 
 import com.io7m.jattribute.core.AttributeReadableType
+import com.io7m.jattribute.core.AttributeSubscriptionType
 import com.io7m.jattribute.core.AttributeType
 import com.io7m.jmulticlose.core.CloseableCollection
 import com.io7m.jmulticlose.core.CloseableCollectionType
@@ -291,6 +292,30 @@ class OPDSClient private constructor(
 
     val publishedEntriesGrouped: AttributeType<List<FeedGroup>> =
       OPDSClientAttributes.attributes.withValue(listOf())
+
+    private var publishedEntriesGroupedSub: AttributeSubscriptionType? = null
+
+    /**
+     * Ensure that this handler has a live subscription to its publishedEntriesGrouped attribute.
+     *
+     * Refresh re-runs the handler and re-publishes LoadedFeedWithGroups; without this, each
+     * refresh would subscribe a fresh observer without closing the previous one, and the
+     * subscriptions would accumulate in topmostHandlerSubscriptions (and fire N redundant
+     * times) until the history pops or clears.
+     */
+    fun ensurePublishedEntriesGroupedSubscription() {
+      val current = this.publishedEntriesGroupedSub
+      if (current != null && !current.isClosed) {
+        return
+      }
+
+      val sub =
+        this.publishedEntriesGrouped.subscribe { _, groups ->
+          this@OPDSClient.entriesGroupedSource.set(groups)
+        }
+      this.publishedEntriesGroupedSub = sub
+      this@OPDSClient.topmostHandlerSubscriptions.add(sub)
+    }
 
     private val closed =
       AtomicBoolean(false)
@@ -765,11 +790,7 @@ class OPDSClient private constructor(
 
       is LoadedFeedWithGroups -> {
         this.entrySource.set(this.feedEntryCorrupt)
-        this.topmostHandlerSubscriptions.add(
-          handler.publishedEntriesGrouped.subscribe { _, groups ->
-            this.entriesGroupedSource.set(groups)
-          },
-        )
+        handler.ensurePublishedEntriesGroupedSubscription()
       }
 
       is LoadedFeedWithoutGroups -> {

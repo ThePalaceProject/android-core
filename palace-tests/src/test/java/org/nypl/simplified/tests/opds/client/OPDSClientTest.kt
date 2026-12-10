@@ -41,6 +41,7 @@ import java.net.URI
 import java.nio.charset.StandardCharsets.UTF_8
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.ExecutorService
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
@@ -512,6 +513,114 @@ class OPDSClientTest {
       ),
       this.stateChanges
     )
+  }
+
+  @Test
+  fun testGroupedFeedRefreshDoesNotAccumulateSubscriptions() {
+    repeat(4) {
+      this.webServer.enqueue(
+        MockResponse()
+          .setResponseCode(200)
+          .setBody(this.textOf("/org/nypl/simplified/tests/opds/client/acquisition-fiction-0.xml"))
+      )
+    }
+
+    val f0 =
+      this.client.goTo(
+        OPDSClientRequest.NewFeed(
+          accountID = this.account0,
+          uri = URI.create("http://127.0.0.1:${this.webServer.port}/feed.xml"),
+          credentials = null,
+          historyBehavior = OPDSClientRequest.HistoryBehavior.ADD_TO_HISTORY,
+          method = "GET"
+        )
+      )
+
+    f0.get(5L, TimeUnit.SECONDS)
+    assertInstanceOf(OPDSState.LoadedFeedWithGroups::class.java, this.client.state.get())
+    assertEquals(9, this.client.entriesGrouped.get().size)
+
+    val dispatches = AtomicInteger(0)
+    val dispatchSubscription =
+      this.client.entriesGrouped.subscribe { _, _ ->
+        dispatches.incrementAndGet()
+      }
+    try {
+      val perRefreshDispatches = mutableListOf<Int>()
+      repeat(3) {
+        val before = dispatches.get()
+        val handle =
+          (this.client.state.get() as OPDSState.LoadedFeedWithGroups).handle
+        handle.refresh().get(5L, TimeUnit.SECONDS)
+        perRefreshDispatches.add(dispatches.get() - before)
+      }
+
+      assertEquals(9, this.client.entriesGrouped.get().size)
+      assertEquals(
+        perRefreshDispatches[0],
+        perRefreshDispatches[2],
+        "Repeated refreshes must not accumulate entriesGrouped dispatches: $perRefreshDispatches"
+      )
+      assertTrue(
+        perRefreshDispatches[2] <= 2,
+        "Refresh dispatches should stay bounded: $perRefreshDispatches"
+      )
+    } finally {
+      dispatchSubscription.close()
+    }
+  }
+
+  @Test
+  fun testGroupedFeedReentryAfterHistoryRebindsSubscription() {
+    repeat(3) {
+      this.webServer.enqueue(
+        MockResponse()
+          .setResponseCode(200)
+          .setBody(this.textOf("/org/nypl/simplified/tests/opds/client/acquisition-fiction-0.xml"))
+      )
+    }
+
+    val request =
+      OPDSClientRequest.NewFeed(
+        accountID = this.account0,
+        uri = URI.create("http://127.0.0.1:${this.webServer.port}/feed.xml"),
+        credentials = null,
+        historyBehavior = OPDSClientRequest.HistoryBehavior.ADD_TO_HISTORY,
+        method = "GET"
+      )
+
+    val f0 = this.client.goTo(request)
+    f0.get(5L, TimeUnit.SECONDS)
+    val f1 = this.client.goTo(request)
+    f1.get(5L, TimeUnit.SECONDS)
+
+    assertEquals(2, this.webServer.requestCount)
+    assertTrue(this.client.hasHistory)
+
+    this.client.goBack().get(5L, TimeUnit.SECONDS)
+    assertFalse(this.client.hasHistory)
+    assertEquals(9, this.client.entriesGrouped.get().size)
+
+    val dispatches = AtomicInteger(0)
+    val dispatchSubscription =
+      this.client.entriesGrouped.subscribe { _, _ ->
+        dispatches.incrementAndGet()
+      }
+    try {
+      val before = dispatches.get()
+      val handle =
+        (this.client.state.get() as OPDSState.LoadedFeedWithGroups).handle
+      handle.refresh().get(5L, TimeUnit.SECONDS)
+      val perRefresh = dispatches.get() - before
+
+      assertEquals(9, this.client.entriesGrouped.get().size)
+      assertTrue(
+        perRefresh in 1..2,
+        "Refresh after history re-entry should dispatch a bounded number of times: $perRefresh"
+      )
+    } finally {
+      dispatchSubscription.close()
+    }
   }
 
   private fun textOf(
