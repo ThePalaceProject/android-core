@@ -119,6 +119,11 @@ class AudioBookPlayerActivity2 : AppCompatActivity(R.layout.audio_book_player_ba
 
     this.root = this.findViewById(R.id.audio_book_player_fragment_root)
     ScreenEdgeToEdgeFix.edgeToEdge(this.root)
+
+    this.onBackPressedDispatcher.addCallback(
+      this,
+      this.backCallback,
+    )
   }
 
   override fun onStart() {
@@ -145,11 +150,6 @@ class AudioBookPlayerActivity2 : AppCompatActivity(R.layout.audio_book_player_ba
     this.bookmarkService.bookmarkSyncAndLoad(
       accountID = parameters.accountID,
       book = parameters.bookID,
-    )
-
-    this.onBackPressedDispatcher.addCallback(
-      this,
-      this.backCallback,
     )
 
     this.showBatteryOptimizerDialogIfNecessary()

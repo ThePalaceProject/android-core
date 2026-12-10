@@ -1721,6 +1721,11 @@
             <c:ticket id="PP-5784"/>
           </c:tickets>
         </c:change>
+        <c:change date="2026-12-10T00:00:00+00:00" summary="Fix back-button handling being re-registered each time the app returns to the foreground, which leaked callbacks throughout the session.">
+          <c:tickets>
+            <c:ticket id="PP-5771"/>
+          </c:tickets>
+        </c:change>
       </c:changes>
     </c:release>
   </c:releases>

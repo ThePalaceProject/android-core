@@ -84,6 +84,11 @@ class MainActivity : AppCompatActivity(R.layout.main_host) {
     this.timeTrackingService =
       services.requireService(TimeTrackingServiceType::class.java)
     this.miniPlayerHolder = this.findViewById(R.id.mainMiniPlayerHolder)
+
+    this.onBackPressedDispatcher.addCallback(
+      this,
+      this.backCallback,
+    )
   }
 
   override fun onNewIntent(
@@ -203,11 +208,6 @@ class MainActivity : AppCompatActivity(R.layout.main_host) {
       CompositeDisposable()
     this.playerSubscriptions.add(
       PlayerModel.viewCommands.subscribe(this::onMiniPlayerCommand),
-    )
-
-    this.onBackPressedDispatcher.addCallback(
-      this,
-      this.backCallback,
     )
   }
 

@@ -217,6 +217,11 @@ class Reader2Activity : AppCompatActivity(R.layout.reader2) {
 
     this.root = this.findViewById(R.id.reader2FragmentRoot)
     ScreenEdgeToEdgeFix.edgeToEdge(this.root)
+
+    this.onBackPressedDispatcher.addCallback(
+      this,
+      this.backCallback,
+    )
   }
 
   override fun onStart() {
@@ -229,11 +234,6 @@ class Reader2Activity : AppCompatActivity(R.layout.reader2) {
 
     this.switchFragment(Reader2LoadingFragment())
     this.startReader()
-
-    this.onBackPressedDispatcher.addCallback(
-      this,
-      this.backCallback,
-    )
   }
 
   override fun onStop() {

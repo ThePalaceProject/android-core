@@ -260,6 +260,11 @@ class BookPreviewActivity : AppCompatActivity(R.layout.activity_book_preview) {
 
     this.root = this.findViewById(R.id.preview_root)
     ScreenEdgeToEdgeFix.edgeToEdge(this.root)
+
+    this.onBackPressedDispatcher.addCallback(
+      this,
+      this.backCallback,
+    )
   }
 
   private fun switchFragment(fragment: Fragment) {
@@ -287,11 +292,6 @@ class BookPreviewActivity : AppCompatActivity(R.layout.activity_book_preview) {
         .observeBookPreviewStatus()
         .observeOn(AndroidSchedulers.mainThread())
         .subscribe(this::onNewBookPreviewStatus),
-    )
-
-    this.onBackPressedDispatcher.addCallback(
-      this,
-      this.backCallback,
     )
   }
 
