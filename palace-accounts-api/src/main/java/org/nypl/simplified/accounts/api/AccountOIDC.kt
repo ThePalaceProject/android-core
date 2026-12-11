@@ -3,6 +3,7 @@ package org.nypl.simplified.accounts.api
 import android.content.Intent
 import org.slf4j.LoggerFactory
 import java.net.URI
+import java.net.URLDecoder
 import java.util.UUID
 import java.util.regex.Matcher
 import java.util.regex.Pattern
@@ -50,7 +51,7 @@ object AccountOIDC {
   fun isIntentOIDC(intent: Intent): Boolean {
     val data = intent.data
     if (data == null) {
-      this.logger.warn("Received an intent no data. Ignoring it!")
+      this.logger.warn("Received an intent with no data. Ignoring it!")
       return false
     }
     this.logger.debug("Received an intent with data: {}", data)
@@ -106,23 +107,37 @@ object AccountOIDC {
     val accountID =
       AccountID(UUID.fromString(accountIDText))
 
-    val queryRaw =
-      data.query ?: throw IllegalArgumentException("Missing query parameters: $data")
+    /*
+     * Use the raw query (still percent-encoded) so that the '&' and '=' splitting
+     * below is not corrupted by encoded characters in the token. The raw value is
+     * percent-decoded exactly once, here, after the split.
+     */
+    val queryRaw = data.rawQuery
+    if (queryRaw == null) {
+      throw IllegalArgumentException("Missing query parameters: $data")
+    }
     val queryParameters =
       queryRaw.split('&')
 
     var accessToken: String? = null
     for (parameter in queryParameters) {
-      val keyValue = parameter.split('=')
+      // Empty segments are separator artifacts (trailing '&', doubled '&&'), not parameters.
+      if (parameter.isEmpty()) {
+        continue
+      }
+      val keyValue = parameter.split('=', limit = 2)
+      if (keyValue.size < 2) {
+        throw IllegalArgumentException("Malformed query parameter in OIDC callback: '$parameter'")
+      }
       val key = keyValue[0]
-      val value = keyValue[1]
+      val value = URLDecoder.decode(keyValue[1], "UTF-8").trim()
 
       if (key == "access_token") {
-        accessToken = value.trim()
+        accessToken = value
       }
     }
 
-    if (accessToken == null) {
+    if (accessToken == null || accessToken.isEmpty()) {
       throw IllegalArgumentException("Failed to locate an access_token parameter: $data")
     }
 
