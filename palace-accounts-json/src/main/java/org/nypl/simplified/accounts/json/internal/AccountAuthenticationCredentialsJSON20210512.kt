@@ -44,6 +44,10 @@ object AccountAuthenticationCredentialsJSON20210512 : AccountAuthenticationCrede
         deserializeSAML2_0(obj)
       }
 
+      "oidc" -> {
+        deserializeOpenIDConnect(obj)
+      }
+
       else -> {
         throw JSONParseException("Unrecognized type: $type")
       }
@@ -120,6 +124,27 @@ object AccountAuthenticationCredentialsJSON20210512 : AccountAuthenticationCrede
       authenticationDescription = JSONParserUtilities.getStringOrNull(obj, "authenticationDescription"),
       patronInfo = JSONParserUtilities.getString(obj, "patronInfo"),
       cookies = deserializeCookies(JSONParserUtilities.getArray(obj, "cookies")),
+      annotationsURI = JSONParserUtilities.getURIOrNull(obj, "annotationsURI"),
+      deviceRegistrationURI = JSONParserUtilities.getURIOrNull(obj, "deviceRegistrationURI"),
+      patronAuthorization = patronAuthorization,
+    )
+  }
+
+  private fun deserializeOpenIDConnect(obj: ObjectNode): AccountAuthenticationCredentials.OpenIDConnect {
+    val adobeCredentials =
+      JSONParserUtilities
+        .getObjectOrNull(obj, "adobe_credentials")
+        ?.let(AccountAuthenticationCredentialsAdobeJSON::deserializeAdobeCredentials)
+
+    val patronAuthorization: PatronAuthorization? =
+      JSONParserUtilities
+        .getStringOrNull(obj, "palaceAuthorizationIdentifier")
+        ?.let { text -> PatronAuthorization(text, null) }
+
+    return AccountAuthenticationCredentials.OpenIDConnect(
+      accessToken = JSONParserUtilities.getString(obj, "accessToken"),
+      adobeCredentials = adobeCredentials,
+      authenticationDescription = JSONParserUtilities.getStringOrNull(obj, "authenticationDescription"),
       annotationsURI = JSONParserUtilities.getURIOrNull(obj, "annotationsURI"),
       deviceRegistrationURI = JSONParserUtilities.getURIOrNull(obj, "deviceRegistrationURI"),
       patronAuthorization = patronAuthorization,

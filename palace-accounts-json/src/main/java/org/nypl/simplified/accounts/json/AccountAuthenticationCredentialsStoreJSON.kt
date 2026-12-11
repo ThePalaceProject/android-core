@@ -127,7 +127,7 @@ object AccountAuthenticationCredentialsStoreJSON {
         result[accountID] =
           AccountAuthenticationCredentialsJSON.deserializeFromJSON(credentials.get(key))
       } catch (e: Exception) {
-        this.logger.debug("error deserializing credential: ", e)
+        this.logger.warn("error deserializing credential $key: ", e)
       }
     }
 

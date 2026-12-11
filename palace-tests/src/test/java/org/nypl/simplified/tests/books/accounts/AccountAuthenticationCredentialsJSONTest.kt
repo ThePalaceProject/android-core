@@ -334,4 +334,83 @@ class AccountAuthenticationCredentialsJSONTest {
     Assertions.assertEquals(AdobeUserID("user"), post.userID)
     Assertions.assertNull(post.version)
   }
+
+  /**
+   * OIDC credentials survive a serialization round-trip. The serializer has always written the
+   * `oidc` type, but no deserializer handled it, so the credentials were silently dropped on
+   * reload.
+   */
+
+  @Test
+  @Throws(Exception::class)
+  fun testRoundTripOidc() {
+    val creds0: AccountAuthenticationCredentials =
+      AccountAuthenticationCredentials.OpenIDConnect(
+        accessToken = "access-token",
+        adobeCredentials = null,
+        authenticationDescription = "fake",
+        annotationsURI = URI("https://www.example.com"),
+        deviceRegistrationURI = URI("https://www.example.com"),
+        patronAuthorization = PatronAuthorization("identifier", null)
+      )
+
+    val creds1 = deserializeFromJSON(serializeToJSON(creds0))
+    Assertions.assertEquals(creds0, creds1)
+  }
+
+  /**
+   * OIDC credentials with Adobe post-activation credentials survive a serialization round-trip.
+   */
+
+  @Test
+  @Throws(Exception::class)
+  fun testRoundTripOidcWithAdobeCredentials() {
+    val post =
+      AccountAuthenticationAdobePostActivationCredentials(
+        deviceID = AdobeDeviceID("device"),
+        userID = AdobeUserID("user")
+      )
+    val adobe =
+      AccountAuthenticationAdobePreActivationCredentials(
+        vendorID = AdobeVendorID("vendor"),
+        clientToken = AccountAuthenticationAdobeClientToken.parse("NYNYPL|156|5e0cdf28-e3a2-11e7-ab18-0e26ed4612aa|LEcBeSV"),
+        deviceManagerURI = URI.create("http://example.com"),
+        postActivationCredentials = post
+      )
+
+    val creds0: AccountAuthenticationCredentials =
+      AccountAuthenticationCredentials.OpenIDConnect(
+        accessToken = "access-token",
+        adobeCredentials = adobe,
+        authenticationDescription = "fake",
+        annotationsURI = URI("https://www.example.com"),
+        deviceRegistrationURI = URI("https://www.example.com"),
+        patronAuthorization = PatronAuthorization("identifier", null)
+      )
+
+    val creds1 = deserializeFromJSON(serializeToJSON(creds0))
+    Assertions.assertEquals(creds0, creds1)
+  }
+
+  /**
+   * An OIDC document missing the access token is rejected rather than silently stored as an
+   * empty credential.
+   */
+
+  @Test
+  @Throws(Exception::class)
+  fun testOidcWithoutAccessTokenRejected() {
+    val json =
+      """
+{
+  "@version": 20210512,
+  "@type": "oidc",
+  "annotationsURI": "https://www.example.com"
+}
+      """.trimIndent()
+
+    Assertions.assertThrows(Exception::class.java) {
+      deserializeFromJSON(ObjectMapper().readTree(json))
+    }
+  }
 }

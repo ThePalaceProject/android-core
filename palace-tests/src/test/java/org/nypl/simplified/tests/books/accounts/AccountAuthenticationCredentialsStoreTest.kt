@@ -245,4 +245,29 @@ class AccountAuthenticationCredentialsStoreTest {
     Assertions.assertEquals(null, store.get(accountID))
     Assertions.assertEquals(0, store.size())
   }
+
+  @Test
+  fun testLoadAfterSaveOidc() {
+    val store0 =
+      AccountAuthenticationCredentialsStore.open(this.file, this.fileTemp)
+
+    val accountID = AccountID.generate()
+    val credentials =
+      AccountAuthenticationCredentials.OpenIDConnect(
+        accessToken = "access-token",
+        adobeCredentials = null,
+        authenticationDescription = null,
+        annotationsURI = URI("https://www.example.com"),
+        deviceRegistrationURI = URI("https://www.example.com"),
+        patronAuthorization = PatronAuthorization("identifier", null)
+      )
+
+    store0.put(accountID, credentials)
+    Assertions.assertEquals(credentials, store0.get(accountID))
+
+    val store1 =
+      AccountAuthenticationCredentialsStore.open(this.file, this.fileTemp)
+
+    Assertions.assertEquals(credentials, store1.get(accountID))
+  }
 }

@@ -1590,7 +1590,7 @@
         <c:change date="2026-11-09T00:00:00+00:00" summary="Report boot process failures to the diagnostics backend."/>
       </c:changes>
     </c:release>
-    <c:release date="2026-12-11T11:17:40+00:00" is-open="true" ticket-system="org.lyrasis.jira" version="1.34.0">
+    <c:release date="2026-12-11T12:25:35+00:00" is-open="true" ticket-system="org.lyrasis.jira" version="1.34.0">
       <c:changes>
         <c:change date="2026-11-12T00:00:00+00:00" summary="Fix the catalog not updating a book's status (for example, the borrow button) after borrowing completes."/>
         <c:change date="2026-11-18T00:00:00+00:00" summary="Show the library's own message when a sign-in is refused, honouring the show_title option.">
@@ -1731,9 +1731,14 @@
             <c:ticket id="PP-5774"/>
           </c:tickets>
         </c:change>
-        <c:change date="2026-12-11T11:17:40+00:00" summary="Fix OIDC login callbacks storing a truncated or corrupted access token when the token contains '=' or '&amp;' characters. Malformed callbacks are now rejected with an error instead of an unhandled exception.">
+        <c:change date="2026-12-11T00:00:00+00:00" summary="Fix OIDC login callbacks storing a truncated or corrupted access token when the token contains '=' or '&amp;' characters. Malformed callbacks are now rejected with an error instead of an unhandled exception.">
           <c:tickets>
             <c:ticket id="PP-5764"/>
+          </c:tickets>
+        </c:change>
+        <c:change date="2026-12-11T12:25:35+00:00" summary="OIDC credentials are now read back after being stored. The serializer has always written them as type &quot;oidc&quot;, but no deserializer handled that type, so they were silently dropped on reload and the account appeared logged out. Failed credential loads now log at warn instead of debug.">
+          <c:tickets>
+            <c:ticket id="PP-5743"/>
           </c:tickets>
         </c:change>
       </c:changes>
