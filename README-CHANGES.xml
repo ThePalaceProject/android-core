@@ -1741,6 +1741,11 @@
             <c:ticket id="PP-5743"/>
           </c:tickets>
         </c:change>
+        <c:change date="2026-12-15T13:20:57+00:00" summary="Remove the ads-services permissions (advertising ID and attribution ID) that the app never used">
+          <c:tickets>
+            <c:ticket id="PP-5860"/>
+          </c:tickets>
+        </c:change>
       </c:changes>
     </c:release>
   </c:releases>

@@ -23,6 +23,18 @@
         android:name="com.google.android.gms.permission.AD_ID"
         tools:node="remove" />
 
+    <!--
+     * The app does not use the ad-services permissions (advertising or
+     * attribution IDs). They are declared by the Firebase Analytics dependency
+     * chain; remove them.
+     -->
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_AD_ID"
+        tools:node="remove" />
+
     <application
         android:name="org.nypl.simplified.ui.main.MainApplication"
         android:allowBackup="true"
