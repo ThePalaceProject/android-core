@@ -1,6 +1,5 @@
 package org.nypl.simplified.ui.main
 
-import android.app.ComponentCaller
 import android.app.Dialog
 import android.content.Intent
 import android.os.Bundle
@@ -89,14 +88,6 @@ class MainActivity : AppCompatActivity(R.layout.main_host) {
       this,
       this.backCallback,
     )
-  }
-
-  override fun onNewIntent(
-    intent: Intent,
-    caller: ComponentCaller,
-  ) {
-    super.onNewIntent(intent, caller)
-    this.onHandleIntent(intent)
   }
 
   override fun onNewIntent(intent: Intent?) {

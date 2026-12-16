@@ -1590,7 +1590,7 @@
         <c:change date="2026-11-09T00:00:00+00:00" summary="Report boot process failures to the diagnostics backend."/>
       </c:changes>
     </c:release>
-    <c:release date="2026-12-16T18:17:55+00:00" is-open="true" ticket-system="org.lyrasis.jira" version="1.34.0">
+    <c:release date="2026-12-16T19:26:39+00:00" is-open="true" ticket-system="org.lyrasis.jira" version="1.34.0">
       <c:changes>
         <c:change date="2026-11-12T00:00:00+00:00" summary="Fix the catalog not updating a book's status (for example, the borrow button) after borrowing completes."/>
         <c:change date="2026-11-18T00:00:00+00:00" summary="Show the library's own message when a sign-in is refused, honouring the show_title option.">
@@ -1746,9 +1746,14 @@
             <c:ticket id="PP-5860"/>
           </c:tickets>
         </c:change>
-        <c:change date="2026-12-16T18:17:55+00:00" summary="Fix account creation that fails partway leaving a half-created account behind that caused every subsequent open of the accounts database to fail. The partial folder is now deleted, and a failed move of an unusable account into the account graveyard no longer aborts the open: the account is reported as an error and the open continues with the remaining accounts.">
+        <c:change date="2026-12-16T00:00:00+00:00" summary="Fix account creation that fails partway leaving a half-created account behind that caused every subsequent open of the accounts database to fail. The partial folder is now deleted, and a failed move of an unusable account into the account graveyard no longer aborts the open: the account is reported as an error and the open continues with the remaining accounts.">
           <c:tickets>
             <c:ticket id="PP-5766"/>
+          </c:tickets>
+        </c:change>
+        <c:change date="2026-12-16T19:26:39+00:00" summary="Incoming intents, such as sign-in callbacks, were handled twice on recent Android versions. MainActivity overrode both onNewIntent overloads, and the two-argument override's default implementation calls the one-argument override, so each intent ran through the login flow twice. Only the one-argument overload is now overridden.">
+          <c:tickets>
+            <c:ticket id="PP-5769"/>
           </c:tickets>
         </c:change>
       </c:changes>
