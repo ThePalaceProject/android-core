@@ -123,9 +123,10 @@ class AccountsDatabase private constructor(
       )
     }
 
+    val accountDir =
+      File(this.directory, accountId.toString())
+
     try {
-      val accountDir =
-        File(this.directory, accountId.toString())
       val accountLock =
         File(accountDir, "lock")
       val accountFile =
@@ -183,9 +184,31 @@ class AccountsDatabase private constructor(
       }
       return account
     } catch (e: IOException) {
+      this.cleanupFailedAccountDirectory(accountDir)
       throw AccountsDatabaseIOException("Could not write account data", e)
     } catch (e: BookDatabaseException) {
+      this.cleanupFailedAccountDirectory(accountDir)
       throw AccountsDatabaseBooksException("Could not create book database", e)
+    } catch (e: Exception) {
+      this.cleanupFailedAccountDirectory(accountDir)
+      throw e
+    }
+  }
+
+  /**
+   * Delete the directory of a partially-created account. Runs on the failure path, so any
+   * error is logged and swallowed to avoid masking the original exception.
+   */
+
+  private fun cleanupFailedAccountDirectory(accountDir: File) {
+    try {
+      DirectoryUtilities.directoryDelete(accountDir)
+    } catch (e: Exception) {
+      this.logger.warn(
+        "could not clean up failed account directory {}",
+        accountDir,
+        e,
+      )
     }
   }
 
@@ -614,10 +637,19 @@ class AccountsDatabase private constructor(
                   .append("\n")
                   .toString()
               this.logger.error("{}", message)
-              this.moveToGraveyard(
-                accountDir = account.directory(),
-                accountGraveyardDir = File(directoryGraveyard, accountIdName),
-              )
+              try {
+                this.moveToGraveyard(
+                  accountDir = account.directory(),
+                  accountGraveyardDir = File(directoryGraveyard, accountIdName),
+                )
+              } catch (e: IOException) {
+                this.logger.error(
+                  "could not move {} to account graveyard {}",
+                  account.directory(),
+                  File(directoryGraveyard, accountIdName),
+                  e,
+                )
+              }
               continue
             }
 
@@ -780,10 +812,20 @@ class AccountsDatabase private constructor(
       } catch (e: Exception) {
         this.logger.error("could not open account: {}: ", accountFile, e)
         errors.add(IOException("Could not parse account: $accountFile", e))
-        this.moveToGraveyard(
-          accountDir = accountDir,
-          accountGraveyardDir = accountGraveyardDir,
-        )
+        try {
+          this.moveToGraveyard(
+            accountDir = accountDir,
+            accountGraveyardDir = accountGraveyardDir,
+          )
+        } catch (e: IOException) {
+          this.logger.error(
+            "could not move {} to account graveyard {}",
+            accountDir,
+            accountGraveyardDir,
+            e,
+          )
+          errors.add(IOException("Could not move account to graveyard: $accountGraveyardDir", e))
+        }
         null
       }
     }
