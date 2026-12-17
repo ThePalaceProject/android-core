@@ -559,6 +559,7 @@ class OPDSClient private constructor(
             this.handleUngrouped.feedInitial = feed
             this.handleUngrouped.credentials = null
             this.handleUngrouped.method = "GET"
+            this.handleUngrouped.pages.clear()
             this.handleUngrouped.pages[0] =
               Page(
                 pageIndex = 0,
