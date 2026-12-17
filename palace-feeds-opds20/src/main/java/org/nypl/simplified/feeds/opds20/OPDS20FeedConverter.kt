@@ -513,6 +513,12 @@ object OPDS20FeedConverter {
       }
 
       is WPMSeries.WPMSeriesSet -> {
+        /*
+         * Documented limitation: FeedSeries is single-valued, so a series set
+         * (a possibly nested list of series) keeps only its first series. For a
+         * nested set, convertSeries recurses and keeps the first leaf, which is
+         * an arbitrary choice.
+         */
         val firstElement = series.value.firstOrNull()
         if (firstElement == null) {
           null

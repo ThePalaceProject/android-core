@@ -118,6 +118,10 @@ data class FeedEntryBook(
   val audience: String?,
   /**
    * The series.
+   *
+   * An OPDS 2.0 publication can belong to a series set - a (possibly nested) list of
+   * series. Only the first series is retained, with the choice arbitrary for nested
+   * sets.
    */
   val series: FeedSeries?,
 ) : FeedEntry {
