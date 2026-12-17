@@ -132,6 +132,34 @@ class OPDS20FeedConverterTest {
   }
 
   @Test
+  fun testEntryWithObjectFormSubjects() {
+    val json = this.resource("entry-with-object-form-subjects.json")
+
+    val converted = this.parseAndConvert(json)
+
+    assertTrue(converted is FeedData)
+    val feedData = converted as FeedData
+    val entry = feedData.entries[0] as FeedEntryBook
+    assertEquals(1, entry.categories.size)
+    assertEquals("Science", entry.categories[0].term)
+    assertEquals("Science", entry.categories[0].label)
+    assertEquals("https://schema.fiction/subjects", entry.categories[0].scheme)
+  }
+
+  @Test
+  fun testEntryWithBlankSubjects() {
+    val json = this.resource("entry-with-blank-subjects.json")
+
+    val converted = this.parseAndConvert(json)
+
+    assertTrue(converted is FeedData)
+    val feedData = converted as FeedData
+    val entry = feedData.entries[0] as FeedEntryBook
+    assertEquals(1, entry.categories.size)
+    assertEquals("Fiction", entry.categories[0].label)
+  }
+
+  @Test
   fun testEntryWithMultipleAuthors() {
     val json = this.resource("entry-with-multiple-authors.json")
 

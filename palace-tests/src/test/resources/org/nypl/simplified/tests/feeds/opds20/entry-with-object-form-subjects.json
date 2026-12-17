@@ -1,0 +1,22 @@
+{
+  "type": "feed",
+  "metadata": {
+    "title": "Test Feed"
+  },
+  "publications": [
+    {
+      "type": "publication",
+      "metadata": {
+        "identifier": "urn:isbn:1111111111",
+        "title": "Book With Object Subject",
+        "subject": [
+          {
+            "name": "Science",
+            "scheme": "https://schema.fiction/subjects"
+          }
+        ]
+      },
+      "links": []
+    }
+  ]
+}

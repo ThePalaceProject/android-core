@@ -1,0 +1,25 @@
+{
+  "type": "feed",
+  "metadata": {
+    "title": "Test Feed"
+  },
+  "publications": [
+    {
+      "type": "publication",
+      "metadata": {
+        "identifier": "urn:isbn:1111111111",
+        "title": "Book With Blank Subjects",
+        "subject": [
+          "",
+          {
+            "name": "   "
+          },
+          {
+            "name": "Fiction"
+          }
+        ]
+      },
+      "links": []
+    }
+  ]
+}

@@ -40,6 +40,7 @@ import org.thepalaceproject.webpub.core.WPMLinkTemplated
 import org.thepalaceproject.webpub.core.WPMMappers
 import org.thepalaceproject.webpub.core.WPMPublication
 import org.thepalaceproject.webpub.core.WPMSeries
+import org.thepalaceproject.webpub.core.WPMSubject
 import org.thepalaceproject.webpub.core.WPMSubjectOrString
 import java.io.InputStream
 import java.net.URI
@@ -294,7 +295,7 @@ object OPDS20FeedConverter {
       metadata.duration?.toDouble()
 
     val categories: List<FeedCategory> =
-      metadata.subjects.map { convertSubject(it) }
+      metadata.subjects.mapNotNull { convertSubject(it) }
 
     val audience: String? =
       null
@@ -455,22 +456,32 @@ object OPDS20FeedConverter {
     return result
   }
 
-  private fun convertSubject(subject: WPMSubjectOrString): FeedCategory {
+  private fun convertSubject(subject: WPMSubjectOrString): FeedCategory? {
     return when (subject) {
       is WPMSubjectOrString.WPMSubjectString -> {
-        FeedCategory(
-          term = subject.value,
-          scheme = "",
-          label = subject.value,
-        )
+        val text = subject.value.trim()
+        if (text.isEmpty()) {
+          null
+        } else {
+          FeedCategory(
+            term = text,
+            scheme = "",
+            label = text,
+          )
+        }
       }
 
-      else -> {
-        FeedCategory(
-          term = "",
-          scheme = "",
-          label = "",
-        )
+      is WPMSubject -> {
+        val name = subject.name.trim()
+        if (name.isEmpty()) {
+          null
+        } else {
+          FeedCategory(
+            term = name,
+            scheme = subject.scheme?.toString() ?: "",
+            label = name,
+          )
+        }
       }
     }
   }
