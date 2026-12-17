@@ -1590,7 +1590,7 @@
         <c:change date="2026-11-09T00:00:00+00:00" summary="Report boot process failures to the diagnostics backend."/>
       </c:changes>
     </c:release>
-    <c:release date="2026-12-17T09:51:33+00:00" is-open="true" ticket-system="org.lyrasis.jira" version="1.34.0">
+    <c:release date="2026-12-17T15:39:33+00:00" is-open="true" ticket-system="org.lyrasis.jira" version="1.34.0">
       <c:changes>
         <c:change date="2026-11-12T00:00:00+00:00" summary="Fix the catalog not updating a book's status (for example, the borrow button) after borrowing completes."/>
         <c:change date="2026-11-18T00:00:00+00:00" summary="Show the library's own message when a sign-in is refused, honouring the show_title option.">
@@ -1756,9 +1756,14 @@
             <c:ticket id="PP-5769"/>
           </c:tickets>
         </c:change>
-        <c:change date="2026-12-17T09:51:33+00:00" summary="Non-string OPDS 2.0 subjects, such as an object carrying a name and scheme, were converted to an empty category (no name, no scheme) instead of a real one. They are now mapped to the actual subject name, and subjects that carry no usable text are dropped entirely rather than fabricated.">
+        <c:change date="2026-12-17T00:00:00+00:00" summary="Non-string OPDS 2.0 subjects, such as an object carrying a name and scheme, were converted to an empty category (no name, no scheme) instead of a real one. They are now mapped to the actual subject name, and subjects that carry no usable text are dropped entirely rather than fabricated.">
           <c:tickets>
             <c:ticket id="PP-5790"/>
+          </c:tickets>
+        </c:change>
+        <c:change date="2026-12-17T15:39:33+00:00" summary="A single templated acquisition link in an otherwise valid OPDS 2.0 feed crashed the entire feed conversion, so no books from the feed could be loaded: the converter forced the link to a basic link, which throws for templated links. Templated links are now passed through as-is.">
+          <c:tickets>
+            <c:ticket id="PP-5772"/>
           </c:tickets>
         </c:change>
       </c:changes>

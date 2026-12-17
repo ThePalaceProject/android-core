@@ -1,0 +1,28 @@
+{
+  "type": "feed",
+  "metadata": {
+    "title": "Test Feed"
+  },
+  "publications": [
+    {
+      "type": "publication",
+      "metadata": {
+        "identifier": "urn:isbn:1111111111",
+        "title": "Book With Templated Acquisition"
+      },
+      "links": [
+        {
+          "href": "https://example.com/book.epub",
+          "type": "application/epub+zip",
+          "rel": "http://opds-spec.org/acquisition/borrow"
+        },
+        {
+          "href": "https://example.com/book-{variant}.epub",
+          "templated": true,
+          "type": "application/epub+zip",
+          "rel": "http://opds-spec.org/acquisition/borrow"
+        }
+      ]
+    }
+  ]
+}

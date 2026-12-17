@@ -555,7 +555,7 @@ object OPDS20FeedConverter {
 
     return FeedAcquisition(
       relation = inferRelation(link.relation),
-      uri = Links.wpmLinkToPalaceLink(link).toBasic(),
+      uri = Links.wpmLinkToPalaceLink(link),
       type = rawType,
       indirectAcquisitions = indirectAcquisitions,
       properties = properties,

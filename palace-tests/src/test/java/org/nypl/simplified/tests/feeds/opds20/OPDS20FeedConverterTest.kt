@@ -20,6 +20,8 @@ import org.nypl.simplified.feeds.api.FeedDataWithGroups
 import org.nypl.simplified.feeds.api.FeedEntryBook
 import org.nypl.simplified.feeds.api.FeedFacetData
 import org.nypl.simplified.feeds.opds20.OPDS20FeedConverter
+import org.nypl.simplified.links.Link.LinkBasic
+import org.nypl.simplified.links.Link.LinkTemplated
 
 /**
  * Tests for the OPDS 2.0 feed converter using the Palace WebPub parser.
@@ -129,6 +131,26 @@ class OPDS20FeedConverterTest {
     val entry = feedData.entries[0] as FeedEntryBook
     assertEquals(1, entry.categories.size)
     assertEquals("Fiction", entry.categories[0].label)
+  }
+
+  @Test
+  fun testEntryWithTemplatedAcquisitionLink() {
+    val json = this.resource("entry-templated-acquisition-link.json")
+
+    val converted = this.parseAndConvert(json)
+
+    assertTrue(converted is FeedData)
+    val feedData = converted as FeedData
+    val entry = feedData.entries[0] as FeedEntryBook
+    assertEquals(2, entry.acquisitions.size)
+
+    val basic = entry.acquisitions[0].uri
+    assertTrue(basic is LinkBasic)
+    assertEquals(URI("https://example.com/book.epub"), (basic as LinkBasic).href)
+
+    val templated = entry.acquisitions[1].uri
+    assertTrue(templated is LinkTemplated)
+    assertEquals("https://example.com/book-{variant}.epub", (templated as LinkTemplated).href)
   }
 
   @Test
