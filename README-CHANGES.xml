@@ -1736,7 +1736,7 @@
             <c:ticket id="PP-5764"/>
           </c:tickets>
         </c:change>
-        <c:change date="2026-12-11T00:00:00+00:00" summary="OIDC credentials are now read back after being stored. The serializer has always written them as type &quot;oidc&quot;, but no deserializer handled that type, so they were silently dropped on reload and the account appeared logged out. Failed credential loads now log at warn instead of debug.">
+        <c:change date="2026-12-11T00:00:00+00:00" summary="OIDC credentials are now read back after being stored. They were always written as type &quot;oidc&quot;, but no deserializer handled that type, so they were silently dropped on reload and the account appeared logged out.">
           <c:tickets>
             <c:ticket id="PP-5743"/>
           </c:tickets>
@@ -1746,22 +1746,22 @@
             <c:ticket id="PP-5860"/>
           </c:tickets>
         </c:change>
-        <c:change date="2026-12-16T00:00:00+00:00" summary="Fix account creation that fails partway leaving a half-created account behind that caused every subsequent open of the accounts database to fail. The partial folder is now deleted, and a failed move of an unusable account into the account graveyard no longer aborts the open: the account is reported as an error and the open continues with the remaining accounts.">
+        <c:change date="2026-12-16T00:00:00+00:00" summary="Fix account creation that fails partway leaving a half-created account behind. Failed creations now clean up on disk, and a failed move to the account graveyard no longer aborts the open.">
           <c:tickets>
             <c:ticket id="PP-5766"/>
           </c:tickets>
         </c:change>
-        <c:change date="2026-12-16T00:00:00+00:00" summary="Incoming intents, such as sign-in callbacks, were handled twice on recent Android versions. MainActivity overrode both onNewIntent overloads, and the two-argument override's default implementation calls the one-argument override, so each intent ran through the login flow twice. Only the one-argument overload is now overridden.">
+        <c:change date="2026-12-16T00:00:00+00:00" summary="Incoming intents (such as sign-in callbacks) were handled twice on recent Android versions. Only the one-argument onNewIntent overload is now overridden.">
           <c:tickets>
             <c:ticket id="PP-5769"/>
           </c:tickets>
         </c:change>
-        <c:change date="2026-12-17T00:00:00+00:00" summary="Non-string OPDS 2.0 subjects, such as an object carrying a name and scheme, were converted to an empty category (no name, no scheme) instead of a real one. They are now mapped to the actual subject name, and subjects that carry no usable text are dropped entirely rather than fabricated.">
+        <c:change date="2026-12-17T00:00:00+00:00" summary="Non-string OPDS 2.0 subjects (objects carrying a name and scheme) were converted into empty categories. They are now mapped to the subject, and blank subjects are dropped instead of fabricated.">
           <c:tickets>
             <c:ticket id="PP-5790"/>
           </c:tickets>
         </c:change>
-        <c:change date="2026-12-17T15:39:33+00:00" summary="A single templated acquisition link in an otherwise valid OPDS 2.0 feed crashed the entire feed conversion, so no books from the feed could be loaded: the converter forced the link to a basic link, which throws for templated links. Templated links are now passed through as-is.">
+        <c:change date="2026-12-17T15:39:33+00:00" summary="A single templated acquisition link crashed the entire feed conversion, so no books from the feed could be loaded. Templated links are now passed through as-is.">
           <c:tickets>
             <c:ticket id="PP-5772"/>
           </c:tickets>
