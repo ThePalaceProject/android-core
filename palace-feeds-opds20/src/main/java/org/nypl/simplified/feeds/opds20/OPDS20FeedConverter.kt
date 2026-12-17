@@ -28,6 +28,7 @@ import org.nypl.simplified.feeds.api.FeedPreviewAcquisition
 import org.nypl.simplified.feeds.api.FeedSearchOpen1_1
 import org.nypl.simplified.feeds.api.FeedSeries
 import org.nypl.simplified.links.Links
+import org.slf4j.LoggerFactory
 import org.thepalaceproject.webpub.core.WPMContributor
 import org.thepalaceproject.webpub.core.WPMContributorOrString
 import org.thepalaceproject.webpub.core.WPMFacet
@@ -44,7 +45,6 @@ import org.thepalaceproject.webpub.core.WPMSubject
 import org.thepalaceproject.webpub.core.WPMSubjectOrString
 import java.io.InputStream
 import java.net.URI
-import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import org.nypl.simplified.feeds.api.Feed as PalaceFeed
@@ -54,6 +54,8 @@ import org.nypl.simplified.feeds.api.Feed as PalaceFeed
  * convert the result into the generic [PalaceFeed] types from [palace-feeds-api].
  */
 object OPDS20FeedConverter {
+  private val logger = LoggerFactory.getLogger(OPDS20FeedConverter::class.java)
+
   private const val REL_ACQUIRE = "http://opds-spec.org/acquisition"
   private const val REL_ACQUIRE_PREFIX = "http://opds-spec.org/acquisition/"
   private const val REL_ACQUIRE_BORROW = "http://opds-spec.org/acquisition/borrow"
@@ -121,7 +123,7 @@ object OPDS20FeedConverter {
     feedURI: URI,
   ): PalaceFeed {
     val feedUpdated: OffsetDateTime =
-      orEpoch(feed.metadata.modified)
+      dateOrNow(feed.metadata.updated, "feed")
 
     val feedTitle: String =
       languageMapToString(feed.metadata.title)
@@ -266,7 +268,7 @@ object OPDS20FeedConverter {
       languageMapToString(metadata.title)
 
     val updated: OffsetDateTime =
-      orEpoch(metadata.modified)
+      dateOrNow(metadata.updated, "publication")
 
     val published: OffsetDateTime? =
       metadata.published
@@ -799,11 +801,19 @@ object OPDS20FeedConverter {
   }
 
   /**
-   * Return [offset], or the epoch instant in UTC if it is null.
+   * Return [offset], or the current time if it is missing.
+   *
+   * A missing timestamp is a data problem, not a valid value - but both [FeedData] and
+   * [FeedEntryBook] keep their timestamps non-nullable, so the field is filled with the
+   * current time and a warning is logged rather than a fabricated past date.
    */
-  private fun orEpoch(offset: OffsetDateTime?): OffsetDateTime {
+  private fun dateOrNow(
+    offset: OffsetDateTime?,
+    field: String,
+  ): OffsetDateTime {
     if (offset == null) {
-      return Instant.EPOCH.atOffset(ZoneOffset.UTC)
+      logger.warn("Missing {} timestamp; using the current time.", field)
+      return OffsetDateTime.now(ZoneOffset.UTC)
     }
     return offset
   }

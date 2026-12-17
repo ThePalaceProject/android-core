@@ -134,6 +134,42 @@ class OPDS20FeedConverterTest {
   }
 
   @Test
+  fun testFeedUpdatedAlias() {
+    val json = this.resource("feed-updated-alias.json")
+
+    val converted = this.parseAndConvert(json)
+
+    assertTrue(converted is FeedData)
+    val feedData = converted as FeedData
+    assertEquals(OffsetDateTime.parse("2026-01-15T10:30:00Z"), feedData.feedUpdated)
+  }
+
+  @Test
+  fun testEntryUpdatedAlias() {
+    val json = this.resource("entry-updated-alias.json")
+
+    val converted = this.parseAndConvert(json)
+
+    assertTrue(converted is FeedData)
+    val feedData = converted as FeedData
+    val entry = feedData.entries[0] as FeedEntryBook
+    assertEquals(OffsetDateTime.parse("2026-01-15T10:30:00Z"), entry.updated)
+  }
+
+  @Test
+  fun testEntryWithMissingDate() {
+    val json = this.resource("entry-missing-date.json")
+
+    val converted = this.parseAndConvert(json)
+
+    assertTrue(converted is FeedData)
+    val feedData = converted as FeedData
+    val entry = feedData.entries[0] as FeedEntryBook
+    assertTrue(entry.updated.isAfter(OffsetDateTime.now().minusSeconds(60)))
+    assertTrue(feedData.feedUpdated.isAfter(OffsetDateTime.now().minusSeconds(60)))
+  }
+
+  @Test
   fun testEntryWithTemplatedAcquisitionLink() {
     val json = this.resource("entry-templated-acquisition-link.json")
 
